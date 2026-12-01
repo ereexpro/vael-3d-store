@@ -1,35 +1,44 @@
-// Map scaling
-export const MAP_SCALE = 0.8;
-export const MAP_WIDTH = 35;
-export const MAP_LENGTH = 25;
+// VAEL Brand Palette
+export const VAEL_COLORS = {
+	black: "#090909",
+	charcoal: "#292929",
+	grey: "#777777",
+	gold: "#C6A45A",
+	warmWhite: "#F2F0EA",
+	warmLight: "#FFE7C4",
+} as const;
 
-// Floor
-export const FLOOR_DIMENSIONS: [number, number] = [MAP_WIDTH * MAP_SCALE, MAP_LENGTH * MAP_SCALE];
+// Storefront & Interior Architectural Dimensions (meters)
+export const FACADE_WIDTH = 14.0;
+export const FACADE_HEIGHT = 5.6;
+export const FACADE_DEPTH = 0.56;
 
-// Walls
-export const WALL_WIDTH = 50 * MAP_SCALE;
-export const WALL_HEIGHT = 5 * MAP_SCALE;
-export const WALL_DEPTH = 0.5 * MAP_SCALE;
-export const WALL_DIMENSIONS: [number, number, number] = [WALL_WIDTH, WALL_HEIGHT, WALL_DEPTH];
-// Position walls at edges of floor
-export const WALL_POSITION_Y = WALL_HEIGHT / 2;
-export const WALL_OFFSET_X = FLOOR_DIMENSIONS[0] / 2; // left/right walls
-export const WALL_OFFSET_Z = FLOOR_DIMENSIONS[1] / 2; // front/back walls
+export const PORTAL_WIDTH = 2.8;
+export const PORTAL_HEIGHT = 3.6;
 
-// Roof
-export const ROOF_SIZE: [number, number] = FLOOR_DIMENSIONS;
-export const ROOF_HEIGHT = WALL_HEIGHT;
+// Monumental single glass pivot door inside the steel portal
+export const DOOR_WIDTH = 2.36;
+export const DOOR_HEIGHT = 3.04;
+export const DOOR_THICKNESS = 0.05;
+export const DOOR_PIVOT_X = -DOOR_WIDTH / 2;
+export const DOOR_OPEN_ANGLE = Math.PI * 0.48; // ~86 deg inward (-Z)
 
-// Shelf
-const SHELF_BASE_SIZE: [number, number, number] = [3.6, 2, 0.6]; // width, height, depth
+// Interior Boutique Shell
+export const INTERIOR_WIDTH = 12.6;
+export const INTERIOR_HEIGHT = 4.55;
+export const INTERIOR_DEPTH = 15.0;
 
-// Option 2: Scale a bit more aggressively
-export const SHELF_SIZE: [number, number, number] = SHELF_BASE_SIZE.map(
-  (s) => s * MAP_SCALE * 1.2
-) as [number, number, number];
+// Camera Waypoints
+export const CAMERA_EXTERIOR_POS: [number, number, number] = [0, 1.75, 8.8];
+export const CAMERA_EXTERIOR_TARGET: [number, number, number] = [0, 2.25, 0];
 
-export const SHELF_THICKNESS = 0.1 * MAP_SCALE * 1.2;
+export const CAMERA_THRESHOLD_POS: [number, number, number] = [0, 1.68, 2.1];
+export const CAMERA_THRESHOLD_TARGET: [number, number, number] = [0, 1.72, -6.5];
 
-// Product
-export const PRODUCT_SIZE = 0.5 * MAP_SCALE;
-export const PRODUCT_DIMENSIONS: [number, number, number] = [PRODUCT_SIZE, PRODUCT_SIZE, PRODUCT_SIZE];
+export const CAMERA_INTERIOR_POS: [number, number, number] = [0, 1.65, -4.4];
+export const CAMERA_INTERIOR_TARGET: [number, number, number] = [0, 1.52, -11.5];
+
+// Transition Timing (seconds)
+export const DOOR_OPEN_DELAY_FOR_DOLLY = 0.25;
+export const ENTRY_TRANSITION_DURATION = 2.4;
+

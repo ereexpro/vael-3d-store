@@ -9,40 +9,38 @@
     "dist"
   ],
   "dependencies": {
+    "@react-three/cannon": "^6.6.0",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.8.0",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^13.5.0",
+    "cannon-es": "^0.20.0",
+    "postprocessing": "^6.39.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-joystick-component": "^6.2.1",
-    "react-scripts": "5.0.1",
+    "three": "^0.179.0",
     "web-vitals": "^2.1.4"
-  },
-  "peerDependencies": {
-    "@react-three/cannon": ">=6",
-    "@react-three/drei": ">=10",
-    "@react-three/fiber": ">=9",
-    "@react-three/postprocessing": ">=3",
-    "cannon-es": ">=0.20.0",
-    "postprocessing": ">=6",
-    "react": ">=19",
-    "react-dom": ">=19",
-    "three": ">=0.179.0"
   },
   "devDependencies": {
     "@types/jest": "^28.0.0",
     "@types/node": "^18.19.127",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
+    "@types/three": "^0.179.0",
     "@vitejs/plugin-react": "^4.7.0",
     "typescript": "^4.9.5",
     "vite": "^5.4.20"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "start": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build",
     "build:lib": "vite build && npx tsc",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "lint": "tsc"
   },
   "eslintConfig": {
     "extends": [

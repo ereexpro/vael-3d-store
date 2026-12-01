@@ -1,257 +1,359 @@
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas } from "@react-three/fiber";
-import { Physics } from "@react-three/cannon";
-import { SoftShadows } from "@react-three/drei";
-import { EffectComposer, SSAO, Bloom } from "@react-three/postprocessing";
-import { isMobile } from "../lib/functions";
-import MobileControls from "./MobileControls";
-import Floor from "./Floor";
-import Wall from "./Wall";
-import Player from "./Player";
-import Roof from "./Roof";
-import { WALL_OFFSET_X, WALL_OFFSET_Z, WALL_POSITION_Y } from "../lib/consts";
-import ShelvesGroup from "./ShelvesGroup";
-import { Loader } from "./Loader";
+import { Canvas, useThree } from "@react-three/fiber";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { CAMERA_EXTERIOR_POS, VAEL_COLORS } from "../lib/consts";
+import { isSoftwareWebGL } from "../lib/functions";
+import { Cart, Product, ScenePhase } from "../lib/models";
 import { TextureProvider } from "../lib/context/TextureContext";
-import { Cart, CartItem, Product } from "../lib/models";
+import { Loader } from "./Loader";
+import CameraRig from "./CameraRig";
+import ExteriorStorefront from "./ExteriorStorefront";
+import InteriorBlockout from "./InteriorBlockout";
 
 export type VirtualShopProps = {
-	products: Product[];
+	products?: Product[];
 	cart?: Cart;
 	onAddToCart?: (productId: string, quantity: number) => void;
 	onCheckout?: () => void;
 };
 
-// ---------- VirtualShop ----------
-export default function VirtualShop({
-	products = [],
-	cart,
-	onAddToCart,
-	onCheckout,
-}: VirtualShopProps) {
-	const [cartLocal, setCartLocal] = useState<CartItem[]>([]);
-	const [mobileMove, setMobileMove] = useState({ x: 0, y: 0 });
-	const [pointerLocked, setPointerLocked] = useState(false);
-	const [focusedProduct, setFocusedProduct] = useState<string | null>(null);
-	const sceneRef = useRef<THREE.Group>(null);
-	const canvasWrapperRef = useRef<HTMLDivElement>(null);
-	const canvasRef = useRef<THREE.WebGLRenderer>(null);
-	const focusedRef = useRef<string | null>(null);
-	const [showOverlay, setShowOverlay] = useState(true);
-	const [loaded, setLoaded] = useState(false);
+function SceneReady({ onReady }: { onReady: () => void }) {
+	useEffect(() => {
+		onReady();
+	}, [onReady]);
+	return null;
+}
+
+function StudioEnvironment() {
+	const { gl, scene } = useThree();
 
 	useEffect(() => {
-		document.title = "3D Virtual Shop";
-
-		// canvas cleanup
-		const renderer = canvasRef.current; // this is the THREE.WebGLRenderer
+		const pmrem = new THREE.PMREMGenerator(gl);
+		const roomEnv = new RoomEnvironment();
+		const envRT = pmrem.fromScene(roomEnv, 0.04);
+		scene.environment = envRT.texture;
+		scene.environmentIntensity = 0.65;
 
 		return () => {
-			// Properly dispose on unmount
-			renderer?.dispose();
-			renderer?.forceContextLoss?.();
+			scene.environment = null;
+			envRT.dispose();
+			roomEnv.dispose();
+			pmrem.dispose();
+		};
+	}, [gl, scene]);
+
+	return null;
+}
+
+function SoftwareFramePacer({ active }: { active: boolean }) {
+	const { gl, invalidate } = useThree();
+
+	useEffect(() => {
+		if (!active) return;
+		let cancelled = false;
+		let timerId = 0;
+
+		const scheduleNext = () => {
+			if (cancelled) return;
+			const ctx = gl.getContext() as WebGL2RenderingContext;
+			const sync =
+				typeof ctx.fenceSync === "function"
+					? ctx.fenceSync(ctx.SYNC_GPU_COMMANDS_COMPLETE, 0)
+					: null;
+			if (sync) {
+				ctx.flush();
+				const poll = () => {
+					if (cancelled) {
+						ctx.deleteSync(sync);
+						return;
+					}
+					const state = ctx.getSyncParameter(sync, ctx.SYNC_STATUS);
+					if (state === ctx.UNSIGNALED) {
+						timerId = window.setTimeout(poll, 8);
+					} else {
+						ctx.deleteSync(sync);
+						timerId = window.setTimeout(() => {
+							if (!cancelled) {
+								invalidate();
+								scheduleNext();
+							}
+						}, 75);
+					}
+				};
+				timerId = window.setTimeout(poll, 8);
+			} else {
+				timerId = window.setTimeout(() => {
+					if (!cancelled) {
+						invalidate();
+						scheduleNext();
+					}
+				}, 90);
+			}
+		};
+
+		invalidate();
+		scheduleNext();
+
+		return () => {
+			cancelled = true;
+			window.clearTimeout(timerId);
+		};
+	}, [active, gl, invalidate]);
+
+	return null;
+}
+
+export default function VirtualShop(_props: VirtualShopProps) {
+	const [phase, setPhase] = useState<ScenePhase>("exterior");
+	const [loaded, setLoaded] = useState(false);
+	const [showOverlay, setShowOverlay] = useState(true);
+	const [contextLost, setContextLost] = useState(false);
+
+	const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+	const softwareGl = useMemo(() => isSoftwareWebGL(), []);
+
+	useEffect(() => {
+		document.title = "VAEL — Flagship Boutique";
+		return () => {
+			rendererRef.current?.dispose();
 		};
 	}, []);
 
-	const handlePick = (productName: string) => {
-		setCartLocal((prev) => {
-			const existing = prev.find((p) => p.name === productName);
-			return existing
-				? prev.map((p) =>
-						p.name === productName ? { ...p, quantity: p.quantity + 1 } : p
-				  )
-				: [...prev, { name: productName, quantity: 1 }];
-		});
-	};
-
-	const handleCanvasClick = () => {
-		if (!pointerLocked && !isMobile()) {
-			const canvas = canvasWrapperRef.current?.querySelector(
-				"canvas"
-			) as HTMLCanvasElement;
-			canvas?.requestPointerLock?.();
-		}
-	};
-
-	const onEmptyCart = (e: React.SyntheticEvent) => {
-		e.preventDefault();
-		setCartLocal([]);
-	};
-
-	const handleLoaded = () => {
+	const handleLoaded = useCallback(() => {
 		setLoaded(true);
-		setTimeout(() => {
+		const timer = setTimeout(() => {
 			setShowOverlay(false);
-		}, 1300);
-	};
+		}, 650);
+		return () => clearTimeout(timer);
+	}, []);
 
-	useEffect(() => {
-		const listener = () => setPointerLocked(!!document.pointerLockElement);
-		document.addEventListener("pointerlockchange", listener);
-		return () => document.removeEventListener("pointerlockchange", listener);
+	const handleDoorTrigger = useCallback(() => {
+		setPhase((prev) => (prev === "exterior" ? "entering" : prev));
+	}, []);
+
+	const handleEnterComplete = useCallback(() => {
+		setPhase((prev) => (prev === "entering" ? "interior" : prev));
+	}, []);
+
+	const handleReturnExterior = useCallback(() => {
+		setPhase((prev) => (prev === "interior" ? "exterior" : prev));
 	}, []);
 
 	return (
 		<div
-			ref={canvasWrapperRef}
-			style={{ width: "100vw", height: "100vh" }}
-			onClick={handleCanvasClick}
+			style={{
+				position: "relative",
+				width: "100vw",
+				height: "100dvh",
+				backgroundColor: VAEL_COLORS.black,
+				overflow: "hidden",
+			}}
 		>
-			{/* Cart */}
-			<div
+			{/* Minimal Top Brand Header */}
+			<header
 				style={{
 					position: "absolute",
-					top: 10,
-					right: 10,
-					zIndex: 10,
-					background: "white",
-					padding: "10px",
-					borderRadius: "8px",
+					top: 0,
+					left: 0,
+					right: 0,
+					zIndex: 20,
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					padding: "20px 24px",
+					pointerEvents: "none",
 				}}
 			>
-				<h3>🛒 Cart</h3>
-				{cartLocal.length === 0 ? (
-					<p>No items</p>
-				) : (
-					<>
-						<ul style={{ paddingLeft: "20px" }}>
-							{cartLocal.map((item, i) => (
-								<li key={i}>
-									{item.name} ({item.quantity}x)
-								</li>
-							))}
-						</ul>
-						<div style={{ textAlign: "center" }}>
-							<button onClick={onEmptyCart} onTouchEnd={onEmptyCart}>
-								Clear
-							</button>
-						</div>
-					</>
-				)}
-			</div>
+				<span
+					style={{
+						color: VAEL_COLORS.warmWhite,
+						fontSize: "15px",
+						fontWeight: 600,
+						letterSpacing: "0.38em",
+						whiteSpace: "nowrap",
+					}}
+				>
+					VAEL
+				</span>
 
-			{/* Focused Product Overlay Text */}
-			{focusedRef.current && (
+				{phase === "interior" && (
+					<button
+						type="button"
+						className="vael-ghost-btn"
+						onClick={handleReturnExterior}
+						style={{ pointerEvents: "auto" }}
+					>
+						Exterior
+					</button>
+				)}
+			</header>
+
+			{/* Subtle ENTER VAEL Hint / Action near Entrance */}
+			{phase === "exterior" && loaded && (
 				<div
 					style={{
 						position: "absolute",
-						top: "46%",
 						left: "50%",
-						transform: "translate(-50%, -50%)",
-						color: "yellow",
-						fontWeight: "bold",
-						padding: "4px 8px",
-						backgroundColor: "rgba(0,0,0,0.5)",
-						borderRadius: "4px",
-						pointerEvents: "none",
-						zIndex: 10,
+						bottom: "28px",
+						transform: "translateX(-50%)",
+						zIndex: 20,
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						gap: "8px",
 					}}
 				>
-					{focusedRef.current}
+					<button
+						type="button"
+						className="vael-enter-btn"
+						onClick={handleDoorTrigger}
+					>
+						<span>ENTER VAEL</span>
+					</button>
+					<span
+						style={{
+							color: VAEL_COLORS.grey,
+							fontSize: "11px",
+							letterSpacing: "0.16em",
+							textTransform: "uppercase",
+							whiteSpace: "nowrap",
+						}}
+					>
+						Select door to enter
+					</span>
 				</div>
 			)}
 
-			{isMobile() && <MobileControls setMove={setMobileMove} />}
+			{contextLost ? (
+				<div
+					style={{
+						width: "100%",
+						height: "100%",
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						justifyContent: "center",
+						gap: "12px",
+						color: VAEL_COLORS.warmWhite,
+					}}
+				>
+					<span style={{ letterSpacing: "0.35em", fontSize: "18px" }}>
+						VAEL
+					</span>
+					<span style={{ color: VAEL_COLORS.grey, fontSize: "13px" }}>
+						3D viewport paused. Reload to resume.
+					</span>
+				</div>
+			) : (
+				<Canvas
+					style={{ width: "100%", height: "100%", display: "block" }}
+					frameloop={softwareGl ? "demand" : "always"}
+					dpr={softwareGl ? 1 : [1, 2]}
+					shadows={!softwareGl}
+					gl={{
+						antialias: !softwareGl,
+						powerPreference: "high-performance",
+					}}
+					camera={{
+						fov: 48,
+						near: 0.1,
+						far: 80,
+						position: CAMERA_EXTERIOR_POS,
+					}}
+					onCreated={({ gl }) => {
+						rendererRef.current = gl;
+						gl.outputColorSpace = THREE.SRGBColorSpace;
+						gl.toneMapping = THREE.ACESFilmicToneMapping;
+						gl.toneMappingExposure = 1.08;
+						gl.shadowMap.enabled = !softwareGl;
+						gl.shadowMap.type = THREE.PCFSoftShadowMap;
 
-			{/* 3D Scene */}
-			<Canvas
-				style={{ width: "100vw", height: "100vh" }}
-				shadows
-				gl={{ antialias: true }}
-				camera={{ fov: 75, near: 0.1, far: 100 }}
-				onCreated={({ gl, camera }) => {
-					canvasRef.current = gl;
-					gl.shadowMap.enabled = true;
-					gl.shadowMap.type = THREE.PCFSoftShadowMap;
-					gl.toneMapping = THREE.ACESFilmicToneMapping;
-					gl.toneMappingExposure = 1.1;
-					gl.setSize(window.innerWidth, window.innerHeight);
-					camera.updateProjectionMatrix();
-				}}
-			>
-				<Suspense fallback={<Loader onLoaded={handleLoaded} />}>
-					<TextureProvider>
-						<SoftShadows size={25} samples={8} focus={0.5} />
-						<ambientLight intensity={0.4} />
-						<hemisphereLight groundColor={0x444444} intensity={0.6} />
-						<directionalLight
-							position={[10, 10, 5]}
-							intensity={1.2}
-							castShadow
-							shadow-mapSize-width={1024}
-							shadow-mapSize-height={1024}
-							shadow-camera-near={0.5}
-							shadow-camera-far={30}
-						/>
-						<Physics gravity={[0, -9.81, 0]} iterations={10}>
-							<Player
-								onPick={handlePick}
-								sceneRef={sceneRef}
-								mobileMove={mobileMove}
-								focusedRef={focusedRef}
-								setFocusedProduct={setFocusedProduct}
+						gl.domElement.addEventListener("webglcontextlost", (e) => {
+							e.preventDefault();
+							setContextLost(true);
+						});
+						gl.domElement.addEventListener("webglcontextrestored", () => {
+							setContextLost(false);
+						});
+					}}
+				>
+					<color attach="background" args={[VAEL_COLORS.black]} />
+					<fog attach="fog" args={[VAEL_COLORS.black, 16, 36]} />
+
+					<Suspense fallback={<Loader onLoaded={handleLoaded} />}>
+						<StudioEnvironment />
+						<SoftwareFramePacer active={softwareGl} />
+						<TextureProvider>
+							<SceneReady onReady={handleLoaded} />
+
+							{/* Balanced Architectural Key / Fill Lighting */}
+							<ambientLight intensity={0.28} color="#d9d6cf" />
+							<hemisphereLight
+								args={["#c7ced9", "#1d1b18", 0.52]}
+							/>
+							<directionalLight
+								position={[6, 10, 9]}
+								intensity={1.35}
+								color="#fff1dc"
+								castShadow={!softwareGl}
+								shadow-mapSize-width={1024}
+								shadow-mapSize-height={1024}
+								shadow-camera-near={1}
+								shadow-camera-far={30}
+								shadow-camera-left={-9}
+								shadow-camera-right={9}
+								shadow-camera-top={8}
+								shadow-camera-bottom={-4}
+								shadow-bias={-0.0005}
+								shadow-normalBias={0.02}
 							/>
 
-							<group ref={sceneRef}>
-								<Roof />
-								<Floor />
+							<CameraRig
+								phase={phase}
+								onEnterComplete={handleEnterComplete}
+							/>
 
-								{/* Walls */}
-								<Wall position={[0, WALL_POSITION_Y, -WALL_OFFSET_Z]} />
-								<Wall position={[0, WALL_POSITION_Y, WALL_OFFSET_Z]} />
-								<Wall
-									position={[-WALL_OFFSET_X, WALL_POSITION_Y, 0]}
-									rotation={[0, Math.PI / 2, 0]}
-								/>
-								<Wall
-									position={[WALL_OFFSET_X, WALL_POSITION_Y, 0]}
-									rotation={[0, Math.PI / 2, 0]}
-								/>
+							<ExteriorStorefront
+								phase={phase}
+								onDoorClick={handleDoorTrigger}
+							/>
 
-								{/* Shelves with products */}
-								<ShelvesGroup products={products} />
-							</group>
+							<InteriorBlockout />
+						</TextureProvider>
+					</Suspense>
+				</Canvas>
+			)}
 
-							<EffectComposer
-								enableNormalPass
-								multisampling={0}
-								resolutionScale={0.75}
-							>
-								<SSAO samples={8} radius={0.05} intensity={20} />
-								<Bloom
-									luminanceThreshold={0.3}
-									luminanceSmoothing={0.9}
-									height={300}
-								/>
-							</EffectComposer>
-						</Physics>
-					</TextureProvider>
-				</Suspense>
-			</Canvas>
-
-			{/* Fade-in overlay */}
+			{/* VAEL Branded Preloader Overlay */}
 			{showOverlay && (
 				<div
 					style={{
 						position: "absolute",
-						top: 0,
-						left: 0,
-						width: "100%",
-						height: "100%",
-						background: "#000",
+						inset: 0,
+						background: VAEL_COLORS.black,
 						display: "flex",
+						flexDirection: "column",
 						justifyContent: "center",
 						alignItems: "center",
-						color: "#fff",
-						fontSize: "2rem",
-						fontWeight: 600,
+						gap: "12px",
 						pointerEvents: "none",
-						transition: "opacity 1s ease",
+						transition: "opacity 600ms ease",
 						opacity: loaded ? 0 : 1,
 						zIndex: 100,
 					}}
-				></div>
+				>
+					<span
+						style={{
+							color: VAEL_COLORS.gold,
+							fontSize: "24px",
+							fontWeight: 500,
+							letterSpacing: "0.48em",
+						}}
+					>
+						VAEL
+					</span>
+				</div>
 			)}
 		</div>
 	);
