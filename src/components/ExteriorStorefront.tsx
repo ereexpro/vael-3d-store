@@ -437,22 +437,51 @@ export default function ExteriorStorefront({
 				))}
 			</group>
 
-			{/* Warm Architectural Exterior Lighting */}
-			{/* Entrance portal warm wash */}
+			{/* Layered warm architectural lighting — restrained, camera-facing and mobile-conscious */}
+			{/* Soft grazing washes reveal the concrete facade without flattening its texture */}
+			<spotLight
+				position={[-4.7, 5.8, 4.6]}
+				color="#f5dfbd"
+				intensity={22}
+				distance={18}
+				angle={0.72}
+				penumbra={0.82}
+				decay={2}
+			/>
+			<spotLight
+				position={[4.7, 5.8, 4.6]}
+				color="#f5dfbd"
+				intensity={22}
+				distance={18}
+				angle={0.72}
+				penumbra={0.82}
+				decay={2}
+			/>
+			{/* Gentle canopy pool keeps the glass entrance legible */}
+			<spotLight
+				position={[0, 4.6, 3.2]}
+				color={VAEL_COLORS.warmLight}
+				intensity={14}
+				distance={11}
+				angle={0.58}
+				penumbra={0.9}
+				decay={2}
+			/>
+			{/* Low-level portal glow; kept subtle to avoid clipped highlights */}
 			<pointLight
 				position={[0, 3.35, 1.45]}
 				color={VAEL_COLORS.warmLight}
-				intensity={8}
-				distance={10}
-				decay={1.85}
+				intensity={4.5}
+				distance={9}
+				decay={2}
 			/>
-			{/* Facade signage grazing light */}
+			{/* Soft grazing light above the reserved logo panel */}
 			<pointLight
 				position={[0, 5.35, 2.35]}
 				color="#fae4be"
-				intensity={10.5}
-				distance={13}
-				decay={1.85}
+				intensity={5.5}
+				distance={11}
+				decay={2}
 			/>
 		</group>
 	);
