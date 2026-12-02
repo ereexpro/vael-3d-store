@@ -35,27 +35,27 @@ export default function ExteriorStorefront({
 			map: concreteWall,
 			bumpMap: concreteBump,
 			bumpScale: 0.038,
-			color: "#77736d",
-			roughness: 0.97,
-			metalness: 0.01,
+			color: "#151412",
+			roughness: 0.78,
+			metalness: 0.12,
 		});
 
 		const blackSteel = new THREE.MeshStandardMaterial({
-			color: "#17191b",
-			roughness: 0.34,
-			metalness: 0.68,
+			color: "#08090A",
+			roughness: 0.3,
+			metalness: 0.72,
 		});
 
 		const darkTrim = new THREE.MeshStandardMaterial({
-			color: "#1b1c1f",
-			roughness: 0.56,
-			metalness: 0.52,
+			color: "#121212",
+			roughness: 0.48,
+			metalness: 0.58,
 		});
 
 		const goldSign = new THREE.MeshStandardMaterial({
-			color: "#8d7656",
-			roughness: 0.42,
-			metalness: 0.72,
+			color: "#C6A45A",
+			roughness: 0.28,
+			metalness: 0.88,
 		});
 
 		// Smoked architectural glazing: darker body, crisp reflections and controlled transparency.
@@ -107,9 +107,9 @@ export default function ExteriorStorefront({
 			map: plazaStone,
 			bumpMap: stoneBump,
 			bumpScale: 0.016,
-			color: "#85878b",
-			roughness: 0.91,
-			metalness: 0.025,
+			color: "#171719",
+			roughness: 0.84,
+			metalness: 0.08,
 		});
 
 		return {
