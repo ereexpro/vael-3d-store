@@ -316,7 +316,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 					camera={{
 						fov: 48,
 						near: 0.1,
-						far: 80,
+						far: 500,
 						position: CAMERA_EXTERIOR_POS,
 					}}
 					onCreated={({ gl }) => {
@@ -339,14 +339,14 @@ export default function VirtualShop(_props: VirtualShopProps) {
 					<color attach="background" args={[VAEL_COLORS.black]} />
 					{/* Atmospheric dusk sky replaces the empty black void above the flagship. */}
 					<Sky
-						distance={450000}
+						distance={450}
 						sunPosition={[-18, 5, 12]}
 						turbidity={8}
 						rayleigh={2.1}
 						mieCoefficient={0.005}
 						mieDirectionalG={0.82}
 					/>
-					<fog attach="fog" args={["#17191b", 22, 46]} />
+					<fog attach="fog" args={["#17191b", 28, 115]} />
 
 					<Suspense fallback={<Loader onLoaded={handleLoaded} />}>
 						<StudioEnvironment />
