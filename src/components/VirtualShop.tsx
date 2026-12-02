@@ -34,14 +34,19 @@ function SceneReady({ onReady }: { onReady: () => void }) {
 
 function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 	const { gl, scene } = useThree();
+	const environmentsRef = useRef<{
+		room: THREE.Texture;
+		sky: THREE.Texture;
+		intensityRoom: number;
+		intensitySky: number;
+	} | null>(null);
 
 	useEffect(() => {
 		const pmrem = new THREE.PMREMGenerator(gl);
 		const roomEnv = new RoomEnvironment();
 		const roomRT = pmrem.fromScene(roomEnv, 0.04);
 
-		// Bake a lightweight procedural dusk sky into an environment map so
-		// exterior glazing reflects the same atmosphere visitors see behind it.
+		// Bake a lightweight procedural dusk sky once, not on every scene transition.
 		const skyScene = new THREE.Scene();
 		const sky = new SkyObject();
 		sky.scale.setScalar(10000);
@@ -53,15 +58,16 @@ function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 		skyScene.add(sky);
 		const skyRT = pmrem.fromScene(skyScene, 0.04);
 
-		scene.environment = phase === "exterior" || phase === "entering"
-			? skyRT.texture
-			: roomRT.texture;
-		scene.environmentIntensity = phase === "exterior" || phase === "entering"
-			? 0.72
-			: 0.88;
+		environmentsRef.current = {
+			room: roomRT.texture,
+			sky: skyRT.texture,
+			intensityRoom: 0.88,
+			intensitySky: 0.72,
+		};
 
 		return () => {
 			scene.environment = null;
+			environmentsRef.current = null;
 			skyRT.dispose();
 			roomRT.dispose();
 			skyScene.remove(sky);
@@ -70,11 +76,20 @@ function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 			roomEnv.dispose();
 			pmrem.dispose();
 		};
-	}, [gl, phase, scene]);
+	}, [gl, scene]);
+
+	useEffect(() => {
+		const environments = environmentsRef.current;
+		if (!environments) return;
+		const useExterior = phase === "exterior" || phase === "entering";
+		scene.environment = useExterior ? environments.sky : environments.room;
+		scene.environmentIntensity = useExterior
+			? environments.intensitySky
+			: environments.intensityRoom;
+	}, [phase, scene]);
 
 	return null;
 }
-
 function SoftwareFramePacer({ active }: { active: boolean }) {
 	const { gl, invalidate } = useThree();
 
