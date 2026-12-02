@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Text } from "@react-three/drei";
+import FenestraWindowPrototype from "./FenestraWindowPrototype";
 import { ThreeEvent, useFrame } from "@react-three/fiber";
 import {
 	DOOR_HEIGHT,
