@@ -250,6 +250,8 @@ export default function ExteriorStorefront({
 			<mesh position={[0, 7.58, 0.565]} material={materials.glassDoor} renderOrder={2}>
 				<boxGeometry args={[12.48, 2.02, 0.025]} />
 			</mesh>
+			{/* One-bay shader prototype beside the existing glass for direct visual comparison. */}
+			<FenestraWindowPrototype />
 			{/* Slim curtain-wall mullions give the upper glazing a buildable architectural scale. */}
 			{[-5, -2.5, 2.5, 5].map((x) => (
 				<mesh key={`upper-glass-mullion-${x}`} position={[x, 7.58, 0.615]} material={materials.blackSteel}>
