@@ -109,7 +109,7 @@ function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 
 	return null;
 }
-function SoftwareFramePacer({ active }: { active: boolean }) {
+function SoftwareFramePacer({ active, frameDelayMs = 75 }: { active: boolean; frameDelayMs?: number }) {
 	const { gl, invalidate } = useThree();
 
 	useEffect(() => {
@@ -141,7 +141,7 @@ function SoftwareFramePacer({ active }: { active: boolean }) {
 								invalidate();
 								scheduleNext();
 							}
-						}, 75);
+						}, frameDelayMs);
 					}
 				};
 				timerId = window.setTimeout(poll, 8);
@@ -151,7 +151,7 @@ function SoftwareFramePacer({ active }: { active: boolean }) {
 						invalidate();
 						scheduleNext();
 					}
-				}, 90);
+				}, frameDelayMs);
 			}
 		};
 
@@ -162,7 +162,7 @@ function SoftwareFramePacer({ active }: { active: boolean }) {
 			cancelled = true;
 			window.clearTimeout(timerId);
 		};
-	}, [active, gl, invalidate]);
+	}, [active, frameDelayMs, gl, invalidate]);
 
 	return null;
 }
@@ -363,8 +363,8 @@ export default function VirtualShop(_props: VirtualShopProps) {
 			) : (
 				<Canvas
 					style={{ width: "100%", height: "100%", display: "block" }}
-					frameloop={softwareGl ? "demand" : "always"}
-					dpr={softwareGl ? 0.85 : mobileDevice ? 1 : [1, 1.35]}
+					frameloop={reducedGraphics ? "demand" : "always"}
+					dpr={reducedGraphics ? 0.85 : [1, 1.35]}
 					shadows={!reducedGraphics}
 					gl={{
 						antialias: !reducedGraphics,
@@ -407,7 +407,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 
 					<Suspense fallback={<Loader onLoaded={handleLoaded} />}>
 						<StudioEnvironment phase={phase} />
-						<SoftwareFramePacer active={softwareGl} />
+						<SoftwareFramePacer active={reducedGraphics} frameDelayMs={mobileDevice ? 40 : 75} />
 						<TextureProvider>
 							<SceneReady onReady={handleLoaded} />
 
