@@ -31,8 +31,8 @@ export const INTERIOR_HEIGHT = 4.55;
 export const INTERIOR_DEPTH = 15.0;
 
 // Camera Waypoints
-export const CAMERA_EXTERIOR_POS: [number, number, number] = [0, 1.9, 9.6];
-export const CAMERA_EXTERIOR_TARGET: [number, number, number] = [0, 2.15, 0];
+export const CAMERA_EXTERIOR_POS: [number, number, number] = [0, 5.1, 21.5];
+export const CAMERA_EXTERIOR_TARGET: [number, number, number] = [0, 4.55, 0];
 
 export const CAMERA_THRESHOLD_POS: [number, number, number] = [0, 1.68, 2.1];
 export const CAMERA_THRESHOLD_TARGET: [number, number, number] = [0, 1.72, -6.5];
