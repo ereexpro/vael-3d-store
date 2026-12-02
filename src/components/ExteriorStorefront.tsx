@@ -217,6 +217,18 @@ export default function ExteriorStorefront({
 					<boxGeometry args={[4.76, 0.002, 0.012]} />
 				</mesh>
 			))}
+			{/* Converging Brass Approach Lines — a restrained perspective cue toward the entrance */}
+			{[-1, 1].map((side) => (
+				<mesh
+					key={`approach-brass-line-${side}`}
+					position={[side * 1.72, 0.019, 1.88]}
+					rotation={[0, side * 0.28, 0]}
+					material={materials.goldSign}
+				>
+					<boxGeometry args={[0.012, 0.003, 2.35]} />
+				</mesh>
+			))}
+
 			{/* Narrow linear drainage channel set just beyond the entrance threshold */}
 			<mesh position={[0, 0.019, 0.58]} material={materials.blackSteel}>
 				<boxGeometry args={[PORTAL_WIDTH - 0.18, 0.004, 0.045]} />
