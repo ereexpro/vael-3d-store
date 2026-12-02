@@ -4,12 +4,14 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CAMERA_EXTERIOR_POS, VAEL_COLORS } from "../lib/consts";
 import { isSoftwareWebGL } from "../lib/functions";
+import { VAEL_PRODUCTS_BY_ID } from "../lib/products";
 import { Cart, Product, ScenePhase } from "../lib/models";
 import { TextureProvider } from "../lib/context/TextureContext";
 import { Loader } from "./Loader";
 import CameraRig from "./CameraRig";
 import ExteriorStorefront from "./ExteriorStorefront";
 import InteriorBlockout from "./InteriorBlockout";
+import ProductDetailPanel from "./ProductDetailPanel";
 
 export type VirtualShopProps = {
 	products?: Product[];
@@ -33,7 +35,7 @@ function StudioEnvironment() {
 		const roomEnv = new RoomEnvironment();
 		const envRT = pmrem.fromScene(roomEnv, 0.04);
 		scene.environment = envRT.texture;
-		scene.environmentIntensity = 0.65;
+		scene.environmentIntensity = 0.88;
 
 		return () => {
 			scene.environment = null;
@@ -109,9 +111,15 @@ export default function VirtualShop(_props: VirtualShopProps) {
 	const [loaded, setLoaded] = useState(false);
 	const [showOverlay, setShowOverlay] = useState(true);
 	const [contextLost, setContextLost] = useState(false);
+	const [selectedProductId, setSelectedProductId] = useState<string | null>(
+		null
+	);
 
 	const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
 	const softwareGl = useMemo(() => isSoftwareWebGL(), []);
+	const selectedProduct = selectedProductId
+		? (VAEL_PRODUCTS_BY_ID[selectedProductId] ?? null)
+		: null;
 
 	useEffect(() => {
 		document.title = "VAEL — Flagship Boutique";
@@ -129,6 +137,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 	}, []);
 
 	const handleDoorTrigger = useCallback(() => {
+		setSelectedProductId(null);
 		setPhase((prev) => (prev === "exterior" ? "entering" : prev));
 	}, []);
 
@@ -137,7 +146,18 @@ export default function VirtualShop(_props: VirtualShopProps) {
 	}, []);
 
 	const handleReturnExterior = useCallback(() => {
+		setSelectedProductId(null);
 		setPhase((prev) => (prev === "interior" ? "exterior" : prev));
+	}, []);
+
+	const handleSelectGarment = useCallback((garmentId: string) => {
+		setSelectedProductId((prev) =>
+			prev === null && VAEL_PRODUCTS_BY_ID[garmentId] ? garmentId : prev
+		);
+	}, []);
+
+	const handleCloseProduct = useCallback(() => {
+		setSelectedProductId(null);
 	}, []);
 
 	return (
@@ -177,7 +197,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 					VAEL
 				</span>
 
-				{phase === "interior" && (
+				{phase === "interior" && !selectedProduct && (
 					<button
 						type="button"
 						className="vael-ghost-btn"
@@ -188,6 +208,35 @@ export default function VirtualShop(_props: VirtualShopProps) {
 					</button>
 				)}
 			</header>
+
+			{/* Subtle Interactive Cue in Interior */}
+			{phase === "interior" && !selectedProduct && (
+				<div
+					style={{
+						position: "absolute",
+						left: "50%",
+						bottom: "22px",
+						transform: "translateX(-50%)",
+						zIndex: 20,
+						pointerEvents: "none",
+						padding: "8px 14px",
+						background: "rgba(9, 9, 9, 0.72)",
+						border: "1px solid rgba(198, 164, 90, 0.28)",
+					}}
+				>
+					<span
+						style={{
+							color: VAEL_COLORS.warmWhite,
+							fontSize: "11px",
+							letterSpacing: "0.18em",
+							textTransform: "uppercase",
+							whiteSpace: "nowrap",
+						}}
+					>
+						Select any garment to inspect
+					</span>
+				</div>
+			)}
 
 			{/* Subtle ENTER VAEL Hint / Action near Entrance */}
 			{phase === "exterior" && loaded && (
@@ -265,7 +314,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 						rendererRef.current = gl;
 						gl.outputColorSpace = THREE.SRGBColorSpace;
 						gl.toneMapping = THREE.ACESFilmicToneMapping;
-						gl.toneMappingExposure = 1.08;
+						gl.toneMappingExposure = 1.16;
 						gl.shadowMap.enabled = !softwareGl;
 						gl.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -279,7 +328,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 					}}
 				>
 					<color attach="background" args={[VAEL_COLORS.black]} />
-					<fog attach="fog" args={[VAEL_COLORS.black, 16, 36]} />
+					<fog attach="fog" args={[VAEL_COLORS.black, 22, 46]} />
 
 					<Suspense fallback={<Loader onLoaded={handleLoaded} />}>
 						<StudioEnvironment />
@@ -288,9 +337,9 @@ export default function VirtualShop(_props: VirtualShopProps) {
 							<SceneReady onReady={handleLoaded} />
 
 							{/* Balanced Architectural Key / Fill Lighting */}
-							<ambientLight intensity={0.28} color="#d9d6cf" />
+							<ambientLight intensity={0.45} color="#ebe7df" />
 							<hemisphereLight
-								args={["#c7ced9", "#1d1b18", 0.52]}
+								args={["#eaeef5", "#35312c", 0.85]}
 							/>
 							<directionalLight
 								position={[6, 10, 9]}
@@ -311,6 +360,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 
 							<CameraRig
 								phase={phase}
+								freezeLook={Boolean(selectedProduct)}
 								onEnterComplete={handleEnterComplete}
 							/>
 
@@ -319,10 +369,20 @@ export default function VirtualShop(_props: VirtualShopProps) {
 								onDoorClick={handleDoorTrigger}
 							/>
 
-							<InteriorBlockout />
+							<InteriorBlockout
+								interactive={phase === "interior" && !selectedProduct}
+								onSelectGarment={handleSelectGarment}
+							/>
 						</TextureProvider>
 					</Suspense>
 				</Canvas>
+			)}
+
+			{selectedProduct && (
+				<ProductDetailPanel
+					product={selectedProduct}
+					onClose={handleCloseProduct}
+				/>
 			)}
 
 			{/* VAEL Branded Preloader Overlay */}

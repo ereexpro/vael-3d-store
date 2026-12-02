@@ -16,77 +16,7 @@ import {
 } from "../lib/consts";
 import { useTextures } from "../lib/context/TextureContext";
 import { ScenePhase } from "../lib/models";
-
-function createVaelLetterGeometries(): THREE.ExtrudeGeometry[] {
-	const t = 0.085; // stroke thickness
-	const h = 0.56; // letter height
-	const extrudeSettings: THREE.ExtrudeGeometryOptions = {
-		depth: 0.045,
-		bevelEnabled: true,
-		bevelThickness: 0.008,
-		bevelSize: 0.006,
-		bevelSegments: 2,
-	};
-
-	// V
-	const vShape = new THREE.Shape();
-	vShape.moveTo(-0.26, h);
-	vShape.lineTo(-0.16, h);
-	vShape.lineTo(0, 0.13);
-	vShape.lineTo(0.16, h);
-	vShape.lineTo(0.26, h);
-	vShape.lineTo(0.05, 0);
-	vShape.lineTo(-0.05, 0);
-	vShape.closePath();
-
-	// A (architectural open-bar A)
-	const aShape = new THREE.Shape();
-	aShape.moveTo(-0.26, 0);
-	aShape.lineTo(-0.16, 0);
-	aShape.lineTo(-0.09, 0.2);
-	aShape.lineTo(0.09, 0.2);
-	aShape.lineTo(0.16, 0);
-	aShape.lineTo(0.26, 0);
-	aShape.lineTo(0.055, h);
-	aShape.lineTo(-0.055, h);
-	aShape.closePath();
-	const aHole = new THREE.Path();
-	aHole.moveTo(-0.06, 0.28);
-	aHole.lineTo(0.06, 0.28);
-	aHole.lineTo(0, 0.46);
-	aHole.closePath();
-	aShape.holes.push(aHole);
-
-	// E
-	const eShape = new THREE.Shape();
-	eShape.moveTo(-0.2, 0);
-	eShape.lineTo(0.2, 0);
-	eShape.lineTo(0.2, t);
-	eShape.lineTo(-0.2 + t, t);
-	eShape.lineTo(-0.2 + t, h * 0.5 - t * 0.5);
-	eShape.lineTo(0.14, h * 0.5 - t * 0.5);
-	eShape.lineTo(0.14, h * 0.5 + t * 0.5);
-	eShape.lineTo(-0.2 + t, h * 0.5 + t * 0.5);
-	eShape.lineTo(-0.2 + t, h - t);
-	eShape.lineTo(0.2, h - t);
-	eShape.lineTo(0.2, h);
-	eShape.lineTo(-0.2, h);
-	eShape.closePath();
-
-	// L
-	const lShape = new THREE.Shape();
-	lShape.moveTo(-0.18, 0);
-	lShape.lineTo(0.19, 0);
-	lShape.lineTo(0.19, t);
-	lShape.lineTo(-0.18 + t, t);
-	lShape.lineTo(-0.18 + t, h);
-	lShape.lineTo(-0.18, h);
-	lShape.closePath();
-
-	return [vShape, aShape, eShape, lShape].map(
-		(shape) => new THREE.ExtrudeGeometry(shape, extrudeSettings)
-	);
-}
+import VaelBrandSignature from "./VaelBrandSignature";
 
 export default function ExteriorStorefront({
 	phase,
@@ -95,39 +25,39 @@ export default function ExteriorStorefront({
 	phase: ScenePhase;
 	onDoorClick: () => void;
 }) {
-	const { concreteWall, plazaStone } = useTextures();
+	const { concreteWall, concreteBump, plazaStone, stoneBump } = useTextures();
 	const doorPivotRef = useRef<THREE.Group>(null);
 	const handleMatRef = useRef<THREE.MeshStandardMaterial>(null);
 	const [doorHovered, setDoorHovered] = useState(false);
 
-	const letterGeometries = useMemo(() => createVaelLetterGeometries(), []);
-
 	const materials = useMemo(() => {
 		const facadeConcrete = new THREE.MeshStandardMaterial({
 			map: concreteWall,
-			color: "#9a9a9e",
+			bumpMap: concreteBump,
+			bumpScale: 0.01,
+			color: "#a8aaaf",
 			roughness: 0.86,
-			metalness: 0.06,
+			metalness: 0.04,
 		});
 
 		const blackSteel = new THREE.MeshStandardMaterial({
 			color: VAEL_COLORS.black,
-			roughness: 0.34,
-			metalness: 0.86,
+			roughness: 0.36,
+			metalness: 0.84,
 		});
 
 		const darkTrim = new THREE.MeshStandardMaterial({
-			color: "#161618",
-			roughness: 0.45,
-			metalness: 0.72,
+			color: "#1b1c1f",
+			roughness: 0.56,
+			metalness: 0.52,
 		});
 
 		const goldSign = new THREE.MeshStandardMaterial({
 			color: VAEL_COLORS.gold,
-			roughness: 0.24,
-			metalness: 0.92,
-			emissive: new THREE.Color("#6b5322"),
-			emissiveIntensity: 0.25,
+			roughness: 0.28,
+			metalness: 0.9,
+			emissive: new THREE.Color("#4a3712"),
+			emissiveIntensity: 0.16,
 		});
 
 		const glassDoor = new THREE.MeshPhysicalMaterial({
@@ -137,7 +67,7 @@ export default function ExteriorStorefront({
 			clearcoat: 1.0,
 			clearcoatRoughness: 0.08,
 			transparent: true,
-			opacity: 0.24,
+			opacity: 0.22,
 			depthWrite: false,
 			side: THREE.DoubleSide,
 		});
@@ -145,15 +75,17 @@ export default function ExteriorStorefront({
 		const warmCove = new THREE.MeshStandardMaterial({
 			color: VAEL_COLORS.warmWhite,
 			emissive: new THREE.Color(VAEL_COLORS.warmLight),
-			emissiveIntensity: 1.8,
+			emissiveIntensity: 1.75,
 			roughness: 0.3,
 		});
 
 		const plazaMat = new THREE.MeshStandardMaterial({
 			map: plazaStone,
-			color: "#808084",
-			roughness: 0.88,
-			metalness: 0.08,
+			bumpMap: stoneBump,
+			bumpScale: 0.008,
+			color: "#6c6e74",
+			roughness: 0.84,
+			metalness: 0.06,
 		});
 
 		return {
@@ -165,18 +97,24 @@ export default function ExteriorStorefront({
 			warmCove,
 			plazaMat,
 		};
-	}, [concreteWall, plazaStone]);
+	}, [concreteBump, concreteWall, plazaStone, stoneBump]);
 
 	useEffect(() => {
 		return () => {
-			letterGeometries.forEach((g) => g.dispose());
 			Object.values(materials).forEach((m) => m.dispose());
 		};
-	}, [letterGeometries, materials]);
+	}, [materials]);
+
+	const doorOpenStartRef = useRef<number | null>(null);
 
 	useEffect(() => {
 		if (phase !== "exterior") {
 			setDoorHovered(false);
+			if (doorOpenStartRef.current === null) {
+				doorOpenStartRef.current = performance.now();
+			}
+		} else {
+			doorOpenStartRef.current = null;
 		}
 	}, [phase]);
 
@@ -191,14 +129,24 @@ export default function ExteriorStorefront({
 	useFrame((_, rawDelta) => {
 		const delta = Math.min(rawDelta, 0.15);
 		if (doorPivotRef.current) {
-			const targetRotation =
-				phase === "exterior" ? (doorHovered ? 0.03 : 0) : DOOR_OPEN_ANGLE;
-			doorPivotRef.current.rotation.y = THREE.MathUtils.damp(
-				doorPivotRef.current.rotation.y,
-				targetRotation,
-				4.2,
-				delta
-			);
+			if (phase === "exterior") {
+				const targetRotation = doorHovered ? 0.03 : 0;
+				doorPivotRef.current.rotation.y = THREE.MathUtils.damp(
+					doorPivotRef.current.rotation.y,
+					targetRotation,
+					5.5,
+					delta
+				);
+			} else {
+				const startMs = doorOpenStartRef.current ?? performance.now();
+				const t = THREE.MathUtils.clamp(
+					(performance.now() - startMs) / 1050,
+					0,
+					1
+				);
+				const eased = 1 - Math.pow(1 - t, 3);
+				doorPivotRef.current.rotation.y = eased * DOOR_OPEN_ANGLE;
+			}
 		}
 		if (handleMatRef.current) {
 			const targetEmissive = doorHovered && phase === "exterior" ? 0.55 : 0.2;
@@ -222,7 +170,6 @@ export default function ExteriorStorefront({
 	const pierCenterX = PORTAL_WIDTH / 2 + pierWidth / 2;
 	const lintelHeight = FACADE_HEIGHT - PORTAL_HEIGHT;
 	const sidelightWidth = (PORTAL_WIDTH - 0.14 - DOOR_WIDTH) / 2;
-	const letterOffsets = [-1.05, -0.35, 0.35, 1.05];
 
 	return (
 		<group>
@@ -468,39 +415,31 @@ export default function ExteriorStorefront({
 				</mesh>
 			</group>
 
-			{/* Brushed-Gold VAEL Architectural Signage */}
-			<group position={[0, 4.34, FACADE_DEPTH / 2 + 0.02]}>
-				{/* Recessed dark backing strip */}
-				<mesh position={[0, 0.28, -0.01]} material={materials.blackSteel}>
-					<boxGeometry args={[3.1, 0.88, 0.02]} />
-				</mesh>
-				{letterGeometries.map((geom, i) => (
-					<mesh
-						key={`vael-letter-${i}`}
-						geometry={geom}
-						position={[letterOffsets[i], 0, 0]}
-						material={materials.goldSign}
-						castShadow
-					/>
-				))}
-			</group>
+			{/* Exterior Brand Signature: Reserved Emblem Area + 3D Metallic-Gold VAEL Wordmark */}
+			<VaelBrandSignature
+				position={[0, 4.62, FACADE_DEPTH / 2 + 0.025]}
+				scale={0.92}
+				showBacking
+				showBacklight
+				castShadow
+			/>
 
 			{/* Warm Architectural Exterior Lighting */}
 			{/* Entrance portal warm wash */}
 			<pointLight
-				position={[0, 3.35, 1.35]}
+				position={[0, 3.35, 1.45]}
 				color={VAEL_COLORS.warmLight}
-				intensity={6.5}
-				distance={9}
-				decay={2}
+				intensity={8}
+				distance={10}
+				decay={1.85}
 			/>
 			{/* Facade signage grazing light */}
 			<pointLight
-				position={[0, 5.2, 2.2]}
-				color="#f6dfb8"
-				intensity={8}
-				distance={12}
-				decay={2}
+				position={[0, 5.35, 2.35]}
+				color="#fae4be"
+				intensity={10.5}
+				distance={13}
+				decay={1.85}
 			/>
 		</group>
 	);

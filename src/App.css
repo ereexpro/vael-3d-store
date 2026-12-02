@@ -60,3 +60,69 @@ html, body, #root {
   color: #C6A45A;
   outline: none;
 }
+
+.vael-product-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(9, 9, 9, 0.28);
+  pointer-events: auto;
+}
+
+.vael-product-panel {
+  position: absolute;
+  top: 50%;
+  right: 28px;
+  transform: translateY(-50%);
+  z-index: 40;
+  width: 372px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  background: rgba(9, 9, 9, 0.95);
+  border: 1px solid rgba(198, 164, 90, 0.45);
+  padding: 24px;
+  color: #F2F0EA;
+  pointer-events: auto;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+}
+
+.vael-product-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  background: #292929;
+  border: 1px solid rgba(242, 240, 234, 0.2);
+  color: #F2F0EA;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+}
+
+.vael-product-close:hover,
+.vael-product-close:focus-visible {
+  border-color: #C6A45A;
+  color: #C6A45A;
+  background: #1d1d1f;
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .vael-product-panel {
+    top: auto;
+    right: 12px;
+    left: 12px;
+    bottom: 14px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 96px);
+    padding: 18px;
+  }
+}

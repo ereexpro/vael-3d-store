@@ -45,14 +45,18 @@ function evalQuadraticBezier(
 
 export default function CameraRig({
 	phase,
+	freezeLook = false,
 	onEnterComplete,
 }: {
 	phase: ScenePhase;
+	freezeLook?: boolean;
 	onEnterComplete: () => void;
 }) {
-	const { camera, size, pointer } = useThree();
+	const { camera, size, pointer, gl } = useThree();
 	const transitionStartRef = useRef<number | null>(null);
 	const completedRef = useRef(false);
+	const lastPointerRef = useRef({ x: 0, y: 0 });
+	const portraitPanRef = useRef(0);
 	const onEnterCompleteRef = useRef(onEnterComplete);
 	onEnterCompleteRef.current = onEnterComplete;
 
@@ -60,11 +64,53 @@ export default function CameraRig({
 		if (phase === "entering") {
 			transitionStartRef.current = performance.now();
 			completedRef.current = false;
+			portraitPanRef.current = 0;
 		} else {
 			transitionStartRef.current = null;
 			completedRef.current = false;
+			if (phase === "exterior") {
+				portraitPanRef.current = 0;
+			}
 		}
 	}, [phase]);
+
+	useEffect(() => {
+		if (phase !== "interior" || freezeLook) return;
+		const dom = gl.domElement;
+		let dragging = false;
+		let lastX = 0;
+
+		const onDown = (e: PointerEvent) => {
+			if (size.width / Math.max(1, size.height) >= 0.95) return;
+			dragging = true;
+			lastX = e.clientX;
+		};
+		const onMove = (e: PointerEvent) => {
+			if (!dragging) return;
+			const dx = e.clientX - lastX;
+			lastX = e.clientX;
+			// Dragging finger left reveals racks to the right (+X) and vice versa
+			portraitPanRef.current = THREE.MathUtils.clamp(
+				portraitPanRef.current - (dx / Math.max(1, size.width)) * 11,
+				-6.2,
+				6.2
+			);
+		};
+		const onUp = () => {
+			dragging = false;
+		};
+
+		dom.addEventListener("pointerdown", onDown);
+		window.addEventListener("pointermove", onMove);
+		window.addEventListener("pointerup", onUp);
+		window.addEventListener("pointercancel", onUp);
+		return () => {
+			dom.removeEventListener("pointerdown", onDown);
+			window.removeEventListener("pointermove", onMove);
+			window.removeEventListener("pointerup", onUp);
+			window.removeEventListener("pointercancel", onUp);
+		};
+	}, [freezeLook, gl, phase, size.height, size.width]);
 
 	useFrame((_, rawDelta) => {
 		const delta = Math.min(rawDelta, 0.15);
@@ -154,43 +200,50 @@ export default function CameraRig({
 			camera.position.x = THREE.MathUtils.damp(
 				camera.position.x,
 				_desiredPos.x,
-				9,
+				16,
 				delta
 			);
 			camera.position.y = THREE.MathUtils.damp(
 				camera.position.y,
 				_desiredPos.y,
-				9,
+				16,
 				delta
 			);
 			camera.position.z = THREE.MathUtils.damp(
 				camera.position.z,
 				_desiredPos.z,
-				9,
+				16,
 				delta
 			);
 
 			_currentLookAt.x = THREE.MathUtils.damp(
 				_currentLookAt.x,
 				_desiredTarget.x,
-				8,
+				14,
 				delta
 			);
 			_currentLookAt.y = THREE.MathUtils.damp(
 				_currentLookAt.y,
 				_desiredTarget.y,
-				8,
+				14,
 				delta
 			);
 			_currentLookAt.z = THREE.MathUtils.damp(
 				_currentLookAt.z,
 				_desiredTarget.z,
-				8,
+				14,
 				delta
 			);
 			camera.lookAt(_currentLookAt);
 
-			if (rawT >= 1 && !completedRef.current) {
+			if (
+				rawT >= 1 &&
+				camera.position.distanceTo(_p2) < 0.08 &&
+				!completedRef.current
+			) {
+				camera.position.copy(_p2);
+				_currentLookAt.copy(_t2);
+				camera.lookAt(_currentLookAt);
 				completedRef.current = true;
 				onEnterCompleteRef.current();
 			}
@@ -198,8 +251,13 @@ export default function CameraRig({
 		}
 
 		// phase === "interior": stable composed architectural viewpoint with subtle parallax
-		const ix = THREE.MathUtils.clamp(pointer.x, -1, 1) * 0.28;
-		const iy = THREE.MathUtils.clamp(pointer.y, -1, 1) * 0.08;
+		if (!freezeLook && !isPortrait) {
+			lastPointerRef.current.x = THREE.MathUtils.clamp(pointer.x, -1, 1);
+			lastPointerRef.current.y = THREE.MathUtils.clamp(pointer.y, -1, 1);
+		}
+		const ix = isPortrait ? 0 : lastPointerRef.current.x * 0.28;
+		const iy = isPortrait ? 0 : lastPointerRef.current.y * 0.08;
+		const lookOffsetX = isPortrait ? portraitPanRef.current : ix * 1.1;
 
 		_desiredPos.set(
 			CAMERA_INTERIOR_POS[0] + ix * 0.5,
@@ -207,7 +265,7 @@ export default function CameraRig({
 			CAMERA_INTERIOR_POS[2]
 		);
 		_desiredTarget.set(
-			CAMERA_INTERIOR_TARGET[0] + ix * 1.1,
+			CAMERA_INTERIOR_TARGET[0] + lookOffsetX,
 			CAMERA_INTERIOR_TARGET[1] + iy * 0.6,
 			CAMERA_INTERIOR_TARGET[2]
 		);
