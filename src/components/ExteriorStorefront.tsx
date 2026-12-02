@@ -62,15 +62,15 @@ export default function ExteriorStorefront({
 
 		// Smoked architectural glazing: darker body, crisp reflections and controlled transparency.
 		const glassDoor = new THREE.MeshPhysicalMaterial({
-			color: "#89999d",
-			roughness: 0.12,
+			color: "#718589",
+			roughness: 0.16,
 			metalness: 0,
 			ior: 1.52,
 			thickness: 0.025,
-			transmission: 0.38,
+			transmission: 0.28,
 			attenuationColor: new THREE.Color("#66777c"),
 			attenuationDistance: 5.5,
-			envMapIntensity: 1.35,
+			envMapIntensity: 1.55,
 			clearcoat: 0.95,
 			clearcoatRoughness: 0.045,
 			transparent: false,
@@ -81,15 +81,15 @@ export default function ExteriorStorefront({
 
 		// Clear entrance glazing: keep the interior visible while retaining subtle reflections.
 		const clearDoorGlass = new THREE.MeshPhysicalMaterial({
-			color: "#edf3f3",
-			roughness: 0.055,
+			color: "#b7c4c3",
+			roughness: 0.085,
 			metalness: 0,
 			ior: 1.52,
 			thickness: 0.012,
-			transmission: 0.92,
+			transmission: 0.82,
 			attenuationColor: new THREE.Color("#e4eeee"),
 			attenuationDistance: 18,
-			envMapIntensity: 1.05,
+			envMapIntensity: 1.3,
 			clearcoat: 0.85,
 			clearcoatRoughness: 0.035,
 			transparent: false,
