@@ -188,13 +188,28 @@ export default function ExteriorStorefront({
 				<planeGeometry args={[48, 32]} />
 			</mesh>
 
-			{/* Entrance Approach Threshold Apron */}
+			{/* Stone approach apron — same mineral finish as the plaza, with precise expansion joints */}
 			<mesh
 				position={[0, 0.008, 1.85]}
 				receiveShadow
-				material={materials.darkTrim}
+				material={materials.plazaMat}
 			>
 				<boxGeometry args={[4.8, 0.016, 3.2]} />
+			</mesh>
+			{/* Fine recessed joints divide the approach into large architectural stone slabs */}
+			{[-1.2, 0, 1.2].map((x) => (
+				<mesh key={"apron-joint-x-" + x} position={[x, 0.017, 1.85]} material={materials.darkTrim}>
+					<boxGeometry args={[0.012, 0.002, 3.16]} />
+				</mesh>
+			))}
+			{[1.05, 1.85, 2.65].map((z) => (
+				<mesh key={"apron-joint-z-" + z} position={[0, 0.017, z]} material={materials.darkTrim}>
+					<boxGeometry args={[4.76, 0.002, 0.012]} />
+				</mesh>
+			))}
+			{/* Narrow linear drainage channel set just beyond the entrance threshold */}
+			<mesh position={[0, 0.019, 0.58]} material={materials.blackSteel}>
+				<boxGeometry args={[PORTAL_WIDTH - 0.18, 0.004, 0.045]} />
 			</mesh>
 
 			{/* Brushed Steel & Gold Threshold Sill */}
