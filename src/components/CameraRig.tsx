@@ -119,6 +119,8 @@ export default function CameraRig({
 
 		// Keep storefront & signage cleanly framed on narrow portrait viewports
 		const exteriorZ = isPortrait ? 22.5 : CAMERA_EXTERIOR_POS[2];
+		// Lower the portrait look target to trade empty sky for more storefront in frame.
+		const exteriorTargetY = isPortrait ? 3.8 : CAMERA_EXTERIOR_TARGET[1];
 		// Tighter exterior framing gives the architecture more vertical presence without changing the interior composition.
 		const targetFov =
 			phase === "interior" ? (isPortrait ? 56 : 48) : isPortrait ? 56 : 42;
@@ -141,7 +143,7 @@ export default function CameraRig({
 			);
 			_desiredTarget.set(
 				CAMERA_EXTERIOR_TARGET[0],
-				CAMERA_EXTERIOR_TARGET[1],
+				exteriorTargetY,
 				CAMERA_EXTERIOR_TARGET[2]
 			);
 
@@ -187,6 +189,7 @@ export default function CameraRig({
 		}
 
 		if (phase === "entering") {
+			_t0.y = exteriorTargetY;
 			const startMs = transitionStartRef.current ?? performance.now();
 			const elapsed = (performance.now() - startMs) / 1000;
 			const dollyElapsed = Math.max(0, elapsed - DOOR_OPEN_DELAY_FOR_DOLLY);
