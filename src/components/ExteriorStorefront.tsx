@@ -192,6 +192,44 @@ export default function ExteriorStorefront({
 
 	return (
 		<group>
+			{/* VAEL flagship massing: a second architectural volume rises above the retail level */}
+			<mesh position={[0, 7.48, -0.72]} castShadow receiveShadow material={materials.facadeConcrete}>
+				<boxGeometry args={[17.2, 3.76, 2.45]} />
+			</mesh>
+			{/* Deep upper-level glazing, set back into the stone mass */}
+			<mesh position={[0, 7.58, 0.525]} material={materials.blackSteel}>
+				<boxGeometry args={[12.8, 2.35, 0.055]} />
+			</mesh>
+			<mesh position={[0, 7.58, 0.565]} material={materials.glassDoor} renderOrder={2}>
+				<boxGeometry args={[12.48, 2.02, 0.025]} />
+			</mesh>
+			{/* Vertical stone fins give the upper facade scale and a strong architectural rhythm */}
+			{[-7.65, -5.15, -2.65, 0, 2.65, 5.15, 7.65].map((x) => (
+				<mesh key={`upper-facade-fin-${x}`} position={[x, 7.48, 0.64]} castShadow material={materials.facadeConcrete}>
+					<boxGeometry args={[0.19, 3.76, 0.38]} />
+				</mesh>
+			))}
+			{/* Adjacent urban blocks frame the flagship and connect it to a real street frontage */}
+			{([-1, 1] as const).map((side) => (
+				<group key={`context-building-${side}`} position={[side * 12.05, 0, -0.82]}>
+					<mesh position={[0, 4.55, -0.05]} castShadow receiveShadow material={materials.facadeConcrete}>
+						<boxGeometry args={[10.1, 9.1, 2.2]} />
+					</mesh>
+					<mesh position={[0, 5.25, 1.08]} material={materials.blackSteel}>
+						<boxGeometry args={[8.95, 5.7, 0.06]} />
+					</mesh>
+					{[3.65, 5.35, 7.05].map((y) => (
+						<mesh key={`context-window-${side}-${y}`} position={[0, y, 1.125]} material={materials.glassDoor}>
+							<boxGeometry args={[8.72, 1.28, 0.025]} />
+						</mesh>
+					))}
+					{[-3.1, -1.05, 1.05, 3.1].map((x) => (
+						<mesh key={`context-pier-${side}-${x}`} position={[x, 4.55, 1.16]} material={materials.facadeConcrete}>
+							<boxGeometry args={[0.16, 9.1, 0.22]} />
+						</mesh>
+					))}
+				</group>
+			))}
 			{/* Exterior Dark Stone Plaza */}
 			<mesh
 				position={[0, -0.005, 16]}
