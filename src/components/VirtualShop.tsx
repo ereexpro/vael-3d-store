@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import * as THREE from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Sky } from "@react-three/drei";
 import { CAMERA_EXTERIOR_POS, VAEL_COLORS } from "../lib/consts";
 import { isSoftwareWebGL } from "../lib/functions";
 import { VAEL_PRODUCTS_BY_ID } from "../lib/products";
@@ -336,7 +337,16 @@ export default function VirtualShop(_props: VirtualShopProps) {
 					}}
 				>
 					<color attach="background" args={[VAEL_COLORS.black]} />
-					<fog attach="fog" args={[VAEL_COLORS.black, 22, 46]} />
+					{/* Atmospheric dusk sky replaces the empty black void above the flagship. */}
+					<Sky
+						distance={450000}
+						sunPosition={[-18, 5, 12]}
+						turbidity={8}
+						rayleigh={2.1}
+						mieCoefficient={0.005}
+						mieDirectionalG={0.82}
+					/>
+					<fog attach="fog" args={["#17191b", 22, 46]} />
 
 					<Suspense fallback={<Loader onLoaded={handleLoaded} />}>
 						<StudioEnvironment />
