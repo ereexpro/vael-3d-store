@@ -119,7 +119,7 @@ export default function CameraRig({
 
 		// Keep storefront & signage cleanly framed on narrow portrait viewports
 		const exteriorZ = isPortrait ? 11.4 : CAMERA_EXTERIOR_POS[2];
-		const targetFov = isPortrait ? (phase === "interior" ? 56 : 54) : 48;
+		const targetFov = isPortrait ? (phase === "interior" ? 56 : 52) : 46;
 		if (
 			camera instanceof THREE.PerspectiveCamera &&
 			Math.abs(camera.fov - targetFov) > 0.05
