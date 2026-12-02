@@ -118,12 +118,12 @@ export default function CameraRig({
 		const isPortrait = aspect < 0.95;
 
 		// Keep storefront & signage cleanly framed on narrow portrait viewports
-		const exteriorZ = isPortrait ? 22.5 : CAMERA_EXTERIOR_POS[2];
+		const exteriorZ = isPortrait ? 20.5 : CAMERA_EXTERIOR_POS[2];
 		// Lower the portrait look target to trade empty sky for more storefront in frame.
-		const exteriorTargetY = isPortrait ? 3.8 : CAMERA_EXTERIOR_TARGET[1];
+		const exteriorTargetY = isPortrait ? 3.5 : CAMERA_EXTERIOR_TARGET[1];
 		// Tighter exterior framing gives the architecture more vertical presence without changing the interior composition.
 		const targetFov =
-			phase === "interior" ? (isPortrait ? 56 : 48) : isPortrait ? 56 : 42;
+			phase === "interior" ? (isPortrait ? 56 : 48) : isPortrait ? 50 : 42;
 		if (
 			camera instanceof THREE.PerspectiveCamera &&
 			Math.abs(camera.fov - targetFov) > 0.05
