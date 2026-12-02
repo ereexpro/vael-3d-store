@@ -261,6 +261,32 @@ export default function InteriorBlockout({
 			>
 				<planeGeometry args={[INTERIOR_WIDTH, INTERIOR_HEIGHT]} />
 			</mesh>
+			{/* Side-Wall Vertical Gallery Light Blades — subtle depth cues without extra lights */}
+			{[-4.35, -10.75].map((z) =>
+				[-1, 1].map((side) => (
+					<group
+						key={`side-gallery-blade-${side}-${z}`}
+						position={[side * (halfW - 0.035), 2.25, z]}
+					>
+						<mesh material={materials.matteBlack}>
+							<boxGeometry args={[0.055, 2.45, 0.18]} />
+						</mesh>
+						<mesh
+							position={[-side * 0.031, 0, 0.094]}
+						material={materials.warmLightBar}
+						>
+							<boxGeometry args={[0.012, 2.28, 0.012]} />
+						</mesh>
+						<mesh
+							position={[-side * 0.032, 0, 0.102]}
+							material={materials.goldInlay}
+						>
+							<boxGeometry args={[0.006, 2.34, 0.008]} />
+						</mesh>
+					</group>
+				))
+			)}
+
 			{/* Interior Front Return Walls Flanking Doorway */}
 			{[-1, 1].map((side) => (
 				<mesh
