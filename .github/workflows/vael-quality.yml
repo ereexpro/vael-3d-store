@@ -46,6 +46,8 @@ jobs:
         uses: browser-actions/setup-chrome@v1
 
       - name: Run desktop and mobile browser tests
+        id: browser_tests
+        continue-on-error: true
         run: npx playwright test
 
       - name: Start production preview for Lighthouse
@@ -83,3 +85,11 @@ jobs:
             playwright-report/
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Enforce browser test result
+        if: always()
+        run: |
+          if [ "${{ steps.browser_tests.outcome }}" != "success" ]; then
+            echo "Desktop/mobile browser tests failed; see the uploaded Playwright report."
+            exit 1
+          fi
