@@ -230,6 +230,29 @@ export default function ExteriorStorefront({
 					))}
 				</group>
 			))}
+			{/* Continuous street edge: curb, asphalt carriageway and pedestrian paving */}
+			<mesh position={[0, 0.025, 5.25]} material={materials.blackSteel}>
+				<boxGeometry args={[52, 0.05, 0.22]} />
+			</mesh>
+			<mesh position={[0, 0.012, 8.9]} material={materials.darkTrim}>
+				<boxGeometry args={[52, 0.018, 7.0]} />
+			</mesh>
+			{[-18, -12, -6, 0, 6, 12, 18].map((x) => (
+				<mesh key={`street-mark-${x}`} position={[x, 0.024, 9.0]} material={materials.warmCove}>
+					<boxGeometry args={[2.4, 0.008, 0.075]} />
+				</mesh>
+			))}
+			{/* Street lamps anchor the building to the public realm */}
+			{[-19, 19].map((x) => (
+				<group key={`street-lamp-${x}`} position={[x, 0, 4.6]}>
+					<mesh position={[0, 3.15, 0]} material={materials.blackSteel}>
+						<cylinderGeometry args={[0.075, 0.11, 6.3, 8]} />
+					</mesh>
+					<mesh position={[0, 6.35, 0]} material={materials.warmCove}>
+						<boxGeometry args={[0.42, 0.12, 0.42]} />
+					</mesh>
+				</group>
+			))}
 			{/* Exterior Dark Stone Plaza */}
 			<mesh
 				position={[0, -0.005, 16]}
