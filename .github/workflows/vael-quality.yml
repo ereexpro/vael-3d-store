@@ -37,6 +37,9 @@ jobs:
       - name: Verify production build
         run: npm run build
 
+      - name: Type-check TypeScript and declarations
+        run: npm run lint
+
       - name: Install browser and audit tools
         run: npm install --no-save --no-audit --no-fund @playwright/test @axe-core/playwright lighthouse@12.8.2
 
