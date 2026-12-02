@@ -213,10 +213,33 @@ export default function ExteriorStorefront({
 
 	return (
 		<group>
+			{/* Grounded stone podium: a projecting base gives the facade a believable street-level weight */}
+			<mesh position={[0, 0.16, 0.035]} castShadow receiveShadow material={materials.facadeConcrete}>
+				<boxGeometry args={[14.36, 0.32, 0.78]} />
+			</mesh>
+			<mesh position={[0, 0.335, 0.075]} material={materials.blackSteel}>
+				<boxGeometry args={[14.12, 0.035, 0.82]} />
+			</mesh>
 			{/* VAEL flagship massing: a second architectural volume rises above the retail level */}
 			<mesh position={[0, 7.48, -0.72]} castShadow receiveShadow material={materials.facadeConcrete}>
 				<boxGeometry args={[17.2, 3.76, 2.45]} />
 			</mesh>
+			{/* A projecting upper cornice and shadow reveal separate the building's architectural levels */}
+			<mesh position={[0, 9.42, -0.69]} castShadow material={materials.facadeConcrete}>
+				<boxGeometry args={[17.62, 0.18, 2.82]} />
+			</mesh>
+			<mesh position={[0, 5.66, 0.12]} material={materials.blackSteel}>
+				<boxGeometry args={[17.42, 0.055, 2.58]} />
+			</mesh>
+			<mesh position={[0, 5.78, -0.72]} material={materials.facadeConcrete}>
+				<boxGeometry args={[17.36, 0.16, 2.62]} />
+			</mesh>
+			{/* Deep stone cheeks make the upper window read as a recessed architectural opening */}
+			{([-1, 1] as const).map((side) => (
+				<mesh key={`upper-window-cheek-${side}`} position={[side * 6.48, 7.48, 0.56]} castShadow material={materials.facadeConcrete}>
+					<boxGeometry args={[0.28, 3.42, 0.62]} />
+				</mesh>
+			))}
 			{/* Deep upper-level glazing, set back into the stone mass */}
 			<mesh position={[0, 7.58, 0.525]} material={materials.blackSteel}>
 				<boxGeometry args={[12.8, 2.35, 0.055]} />
