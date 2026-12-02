@@ -117,6 +117,11 @@ export default function VirtualShop(_props: VirtualShopProps) {
 
 	const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
 	const softwareGl = useMemo(() => isSoftwareWebGL(), []);
+	const mobileDevice = useMemo(
+		() => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Opera Mini|IEMobile/i.test(navigator.userAgent),
+		[]
+	);
+	const reducedGraphics = softwareGl || mobileDevice;
 	const selectedProduct = selectedProductId
 		? (VAEL_PRODUCTS_BY_ID[selectedProductId] ?? null)
 		: null;
@@ -298,10 +303,10 @@ export default function VirtualShop(_props: VirtualShopProps) {
 				<Canvas
 					style={{ width: "100%", height: "100%", display: "block" }}
 					frameloop={softwareGl ? "demand" : "always"}
-					dpr={softwareGl ? 1 : [1, 2]}
-					shadows={!softwareGl}
+					dpr={softwareGl ? 0.85 : mobileDevice ? 1 : [1, 1.35]}
+					shadows={!reducedGraphics}
 					gl={{
-						antialias: !softwareGl,
+						antialias: !reducedGraphics,
 						powerPreference: "high-performance",
 					}}
 					camera={{
@@ -315,7 +320,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 						gl.outputColorSpace = THREE.SRGBColorSpace;
 						gl.toneMapping = THREE.ACESFilmicToneMapping;
 						gl.toneMappingExposure = 1.08;
-						gl.shadowMap.enabled = !softwareGl;
+						gl.shadowMap.enabled = !reducedGraphics;
 						gl.shadowMap.type = THREE.PCFSoftShadowMap;
 
 						gl.domElement.addEventListener("webglcontextlost", (e) => {
@@ -345,9 +350,9 @@ export default function VirtualShop(_props: VirtualShopProps) {
 								position={[6, 10, 9]}
 								intensity={1.35}
 								color="#fff1dc"
-								castShadow={!softwareGl}
-								shadow-mapSize-width={1024}
-								shadow-mapSize-height={1024}
+								castShadow={!reducedGraphics}
+								shadow-mapSize-width={512}
+								shadow-mapSize-height={512}
 								shadow-camera-near={1}
 								shadow-camera-far={30}
 								shadow-camera-left={-9}
@@ -364,15 +369,19 @@ export default function VirtualShop(_props: VirtualShopProps) {
 								onEnterComplete={handleEnterComplete}
 							/>
 
-							<ExteriorStorefront
-								phase={phase}
-								onDoorClick={handleDoorTrigger}
-							/>
+							{phase !== "interior" && (
+								<ExteriorStorefront
+									phase={phase}
+									onDoorClick={handleDoorTrigger}
+								/>
+							)}
 
-							<InteriorBlockout
-								interactive={phase === "interior" && !selectedProduct}
-								onSelectGarment={handleSelectGarment}
-							/>
+							{phase !== "exterior" && (
+								<InteriorBlockout
+									interactive={phase === "interior" && !selectedProduct}
+									onSelectGarment={handleSelectGarment}
+								/>
+							)}
 						</TextureProvider>
 					</Suspense>
 				</Canvas>
