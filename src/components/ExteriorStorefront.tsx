@@ -35,9 +35,9 @@ export default function ExteriorStorefront({
 			map: concreteWall,
 			normalMap: concreteNormal,
 			normalScale: new THREE.Vector2(0.42, 0.42),
-			color: "#c4c0b8",
-			roughness: 0.94,
-			metalness: 0.01,
+			color: "#292724",
+			roughness: 0.88,
+			metalness: 0.08,
 		});
 
 		const blackSteel = new THREE.MeshStandardMaterial({
@@ -53,9 +53,9 @@ export default function ExteriorStorefront({
 		});
 
 		const goldSign = new THREE.MeshStandardMaterial({
-			color: "#8d7656",
-			roughness: 0.42,
-			metalness: 0.72,
+			color: "#C6A45A",
+			roughness: 0.28,
+			metalness: 0.88,
 		});
 
 		// Smoked architectural glazing: darker body, crisp reflections and controlled transparency.
@@ -107,9 +107,9 @@ export default function ExteriorStorefront({
 			map: plazaStone,
 			bumpMap: stoneBump,
 			bumpScale: 0.016,
-			color: "#85878b",
-			roughness: 0.91,
-			metalness: 0.025,
+			color: "#292a2d",
+			roughness: 0.9,
+			metalness: 0.04,
 		});
 
 		return {
@@ -542,7 +542,7 @@ export default function ExteriorStorefront({
 					maxWidth={4.1}
 					anchorX="center"
 					anchorY="middle"
-					color="#c2a77c"
+					color="#C6A45A"
 					toneMapped={false}
 				>
 					VAEL
