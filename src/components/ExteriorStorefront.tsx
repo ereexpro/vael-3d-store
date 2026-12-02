@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { Text } from "@react-three/drei";
 import { ThreeEvent, useFrame } from "@react-three/fiber";
 import {
 	DOOR_HEIGHT,
@@ -421,7 +422,7 @@ export default function ExteriorStorefront({
 				<boxGeometry args={[PORTAL_WIDTH - 0.42, 0.004, 0.012]} />
 			</mesh>
 
-			{/* Reserved blank identity plaque integrated into the stone header */}
+			{/* VAEL temporary wordmark preview — replace with the official logo artwork later */}
 			<group position={[0, 4.38, FACADE_DEPTH / 2 + 0.035]}>
 				<mesh material={materials.blackSteel}>
 					<boxGeometry args={[4.5, 0.72, 0.09]} />
@@ -429,6 +430,18 @@ export default function ExteriorStorefront({
 				<mesh position={[0, 0, 0.05]} material={materials.darkTrim}>
 					<boxGeometry args={[4.42, 0.64, 0.012]} />
 				</mesh>
+				<Text
+					position={[0, 0, 0.067]}
+					fontSize={0.43}
+					letterSpacing={0.19}
+					maxWidth={4.1}
+					anchorX="center"
+					anchorY="middle"
+					color="#c2a77c"
+					toneMapped={false}
+				>
+					VAEL
+				</Text>
 			</group>
 
 			{/* Layered warm architectural lighting — restrained, camera-facing and mobile-conscious */}
