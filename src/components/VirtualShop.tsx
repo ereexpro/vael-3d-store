@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { Sky } from "@react-three/drei";
+import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
 import { CAMERA_EXTERIOR_POS, VAEL_COLORS } from "../lib/consts";
 import { isSoftwareWebGL } from "../lib/functions";
 import { VAEL_PRODUCTS_BY_ID } from "../lib/products";
@@ -31,23 +32,45 @@ function SceneReady({ onReady }: { onReady: () => void }) {
 	return null;
 }
 
-function StudioEnvironment() {
+function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 	const { gl, scene } = useThree();
 
 	useEffect(() => {
 		const pmrem = new THREE.PMREMGenerator(gl);
 		const roomEnv = new RoomEnvironment();
-		const envRT = pmrem.fromScene(roomEnv, 0.04);
-		scene.environment = envRT.texture;
-		scene.environmentIntensity = 0.88;
+		const roomRT = pmrem.fromScene(roomEnv, 0.04);
+
+		// Bake a lightweight procedural dusk sky into an environment map so
+		// exterior glazing reflects the same atmosphere visitors see behind it.
+		const skyScene = new THREE.Scene();
+		const sky = new SkyObject();
+		sky.scale.setScalar(10000);
+		sky.material.uniforms["turbidity"].value = 8;
+		sky.material.uniforms["rayleigh"].value = 2.1;
+		sky.material.uniforms["mieCoefficient"].value = 0.005;
+		sky.material.uniforms["mieDirectionalG"].value = 0.82;
+		sky.material.uniforms["sunPosition"].value.set(-18, 5, 12);
+		skyScene.add(sky);
+		const skyRT = pmrem.fromScene(skyScene, 0.04);
+
+		scene.environment = phase === "exterior" || phase === "entering"
+			? skyRT.texture
+			: roomRT.texture;
+		scene.environmentIntensity = phase === "exterior" || phase === "entering"
+			? 0.72
+			: 0.88;
 
 		return () => {
 			scene.environment = null;
-			envRT.dispose();
+			skyRT.dispose();
+			roomRT.dispose();
+			skyScene.remove(sky);
+			sky.geometry.dispose();
+			sky.material.dispose();
 			roomEnv.dispose();
 			pmrem.dispose();
 		};
-	}, [gl, scene]);
+	}, [gl, phase, scene]);
 
 	return null;
 }
@@ -349,7 +372,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 					<fog attach="fog" args={["#17191b", 28, 115]} />
 
 					<Suspense fallback={<Loader onLoaded={handleLoaded} />}>
-						<StudioEnvironment />
+						<StudioEnvironment phase={phase} />
 						<SoftwareFramePacer active={softwareGl} />
 						<TextureProvider>
 							<SceneReady onReady={handleLoaded} />
