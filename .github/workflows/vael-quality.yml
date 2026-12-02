@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: vael-quality-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep the current quality run alive; overlapping runs queue instead of cancelling evidence.
+  cancel-in-progress: false
 
 jobs:
   build-and-browser-audit:
