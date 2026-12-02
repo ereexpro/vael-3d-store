@@ -272,13 +272,13 @@ export default function InteriorBlockout({
 							<boxGeometry args={[0.055, 2.45, 0.18]} />
 						</mesh>
 						<mesh
-							position={[-side * 0.031, 0, 0.094]}
+							position={[-side * 0.031, 0, 0]}
 						material={materials.warmLightBar}
 						>
 							<boxGeometry args={[0.012, 2.28, 0.012]} />
 						</mesh>
 						<mesh
-							position={[-side * 0.032, 0, 0.102]}
+							position={[-side * 0.032, 0, 0.035]}
 							material={materials.goldInlay}
 						>
 							<boxGeometry args={[0.006, 2.34, 0.008]} />
