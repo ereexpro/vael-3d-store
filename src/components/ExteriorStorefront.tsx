@@ -251,7 +251,7 @@ export default function ExteriorStorefront({
 				<boxGeometry args={[12.48, 2.02, 0.025]} />
 			</mesh>
 			{/* Slim curtain-wall mullions give the upper glazing a buildable architectural scale. */}
-			{[-5, -2.5, 0, 2.5, 5].map((x) => (
+			{[-5, -2.5, 2.5, 5].map((x) => (
 				<mesh key={`upper-glass-mullion-${x}`} position={[x, 7.58, 0.615]} material={materials.blackSteel}>
 					<boxGeometry args={[0.045, 2.02, 0.075]} />
 				</mesh>
