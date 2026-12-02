@@ -35,21 +35,21 @@ export default function ExteriorStorefront({
 			map: concreteWall,
 			normalMap: concreteNormal,
 			normalScale: new THREE.Vector2(0.42, 0.42),
-			color: "#292724",
-			roughness: 0.88,
-			metalness: 0.08,
+			color: "#11100F",
+			roughness: 0.76,
+			metalness: 0.14,
 		});
 
 		const blackSteel = new THREE.MeshStandardMaterial({
-			color: "#17191b",
-			roughness: 0.34,
-			metalness: 0.68,
+			color: "#08090A",
+			roughness: 0.3,
+			metalness: 0.72,
 		});
 
 		const darkTrim = new THREE.MeshStandardMaterial({
-			color: "#1b1c1f",
-			roughness: 0.56,
-			metalness: 0.52,
+			color: "#121212",
+			roughness: 0.48,
+			metalness: 0.58,
 		});
 
 		const goldSign = new THREE.MeshStandardMaterial({
@@ -107,9 +107,9 @@ export default function ExteriorStorefront({
 			map: plazaStone,
 			bumpMap: stoneBump,
 			bumpScale: 0.016,
-			color: "#292a2d",
-			roughness: 0.9,
-			metalness: 0.04,
+			color: "#171719",
+			roughness: 0.84,
+			metalness: 0.08,
 		});
 
 		return {
@@ -554,7 +554,7 @@ export default function ExteriorStorefront({
 			<spotLight
 				position={[-4.7, 5.8, 4.6]}
 				color="#f5dfbd"
-				intensity={22}
+				intensity={12}
 				distance={18}
 				angle={0.72}
 				penumbra={0.82}
@@ -573,7 +573,7 @@ export default function ExteriorStorefront({
 			<spotLight
 				position={[0, 4.6, 3.2]}
 				color={VAEL_COLORS.warmLight}
-				intensity={14}
+				intensity={9}
 				distance={11}
 				angle={0.58}
 				penumbra={0.9}
@@ -591,7 +591,7 @@ export default function ExteriorStorefront({
 			<pointLight
 				position={[0, 5.35, 2.35]}
 				color="#fae4be"
-				intensity={5.5}
+				intensity={3.5}
 				distance={11}
 				decay={2}
 			/>
