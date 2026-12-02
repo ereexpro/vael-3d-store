@@ -40,6 +40,7 @@ function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 		skyRT: THREE.WebGLRenderTarget;
 		skyObject: SkyObject;
 		skyScene: THREE.Scene;
+		reflectionContext: THREE.Group;
 		room: THREE.Texture | null;
 		roomRT: THREE.WebGLRenderTarget | null;
 		roomEnv: RoomEnvironment | null;
@@ -59,6 +60,39 @@ function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 		skyObject.material.uniforms["mieDirectionalG"].value = 0.82;
 		skyObject.material.uniforms["sunPosition"].value.set(-18, 5, 12);
 		skyScene.add(skyObject);
+
+		// Static architectural reflection cards give exterior glazing real shapes
+		// to reflect instead of a featureless blue sky. Baked once into PMREM.
+		const reflectionContext = new THREE.Group();
+		const darkFacade = new THREE.MeshBasicMaterial({ color: "#292722" });
+		const warmFacade = new THREE.MeshBasicMaterial({ color: "#514638" });
+		const warmWindow = new THREE.MeshBasicMaterial({ color: "#c5a477" });
+		const reflectionGround = new THREE.Mesh(
+			new THREE.PlaneGeometry(80, 80),
+			new THREE.MeshBasicMaterial({ color: "#343330" })
+		);
+		reflectionGround.rotation.x = -Math.PI / 2;
+		reflectionGround.position.y = -0.35;
+		reflectionContext.add(reflectionGround);
+
+		for (const side of [-1, 1]) {
+			const x = side * 15;
+			const block = new THREE.Mesh(new THREE.BoxGeometry(8, 15, 1.4), darkFacade);
+			block.position.set(x, 7.1, 10);
+			reflectionContext.add(block);
+
+			for (const y of [2.2, 4.7, 7.2, 9.7, 12.2]) {
+				const band = new THREE.Mesh(new THREE.BoxGeometry(6.7, 1.15, 0.04), warmFacade);
+				band.position.set(x, y, 10.74);
+				reflectionContext.add(band);
+				for (const offset of [-2.1, 0, 2.1]) {
+					const pane = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.78, 0.025), warmWindow);
+					pane.position.set(x + offset, y, 10.78);
+					reflectionContext.add(pane);
+				}
+			}
+		}
+		skyScene.add(reflectionContext);
 		const skyRT = pmrem.fromScene(skyScene, 0.04);
 
 		environmentsRef.current = {
@@ -67,6 +101,7 @@ function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 			skyRT,
 			skyObject,
 			skyScene,
+			reflectionContext,
 			room: null,
 			roomRT: null,
 			roomEnv: null,
@@ -82,6 +117,16 @@ function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 			environments?.roomEnv?.dispose();
 			environments?.skyRT.dispose();
 			environments?.skyScene.remove(environments.skyObject);
+			if (environments?.reflectionContext) {
+				environments.skyScene.remove(environments.reflectionContext);
+				environments.reflectionContext.traverse((object) => {
+					if (object instanceof THREE.Mesh) {
+						object.geometry.dispose();
+						const materials = Array.isArray(object.material) ? object.material : [object.material];
+						materials.forEach((material) => material.dispose());
+					}
+				});
+			}
 			environments?.skyObject.geometry.dispose();
 			environments?.skyObject.material.dispose();
 			environments?.pmrem.dispose();
