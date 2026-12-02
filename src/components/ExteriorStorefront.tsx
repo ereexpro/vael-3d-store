@@ -105,6 +105,24 @@ export default function ExteriorStorefront({
 			roughness: 0.3,
 		});
 
+		const springLeaf = new THREE.MeshStandardMaterial({
+			color: "#526b49",
+			roughness: 0.92,
+		});
+		const springPetal = new THREE.MeshStandardMaterial({
+			color: "#e6c3b2",
+			roughness: 0.86,
+		});
+		const springCream = new THREE.MeshStandardMaterial({
+			color: "#eee3c8",
+			roughness: 0.88,
+		});
+		const planterStone = new THREE.MeshStandardMaterial({
+			color: "#242320",
+			roughness: 0.82,
+			metalness: 0.08,
+		});
+
 		const plazaMat = new THREE.MeshStandardMaterial({
 			map: plazaStone,
 			bumpMap: stoneBump,
@@ -123,6 +141,10 @@ export default function ExteriorStorefront({
 			glassDoor,
 			clearDoorGlass,
 			warmCove,
+			springLeaf,
+			springPetal,
+			springCream,
+			planterStone,
 			plazaMat,
 		};
 	}, [concreteBump, concreteWall, plazaStone, stoneBump]);
@@ -265,25 +287,28 @@ export default function ExteriorStorefront({
 					<boxGeometry args={[0.19, 3.76, 0.38]} />
 				</mesh>
 			))}
-			{/* Adjacent urban blocks frame the flagship and connect it to a real street frontage */}
+			{/* Attached mixed-height city blocks: continuous party walls remove exposed white gaps */}
 			{([-1, 1] as const).map((side) => (
 				<group key={`context-building-${side}`} position={[side * 12.05, 0, -0.82]}>
-					<mesh position={[0, 4.55, -0.05]} castShadow receiveShadow material={materials.facadeConcrete}>
-						<boxGeometry args={[10.1, 9.1, 2.2]} />
+					<mesh position={[0, 6.3, -0.05]} castShadow receiveShadow material={materials.facadeConcrete}>
+						<boxGeometry args={[10.1, 12.6, 2.2]} />
 					</mesh>
-					<mesh position={[0, 5.25, 1.08]} material={materials.blackSteel}>
-						<boxGeometry args={[8.95, 5.7, 0.06]} />
+					<mesh position={[0, 6.45, 1.08]} material={materials.blackSteel}>
+						<boxGeometry args={[8.95, 10.4, 0.06]} />
 					</mesh>
-					{[3.65, 5.35, 7.05].map((y) => (
+					{[3.45, 5.85, 8.25, 10.65].map((y) => (
 						<mesh key={`context-window-${side}-${y}`} position={[0, y, 1.125]} material={materials.glassDoor}>
-							<boxGeometry args={[8.72, 1.28, 0.025]} />
+							<boxGeometry args={[8.72, 1.62, 0.025]} />
 						</mesh>
 					))}
 					{[-3.1, -1.05, 1.05, 3.1].map((x) => (
-						<mesh key={`context-pier-${side}-${x}`} position={[x, 4.55, 1.16]} material={materials.facadeConcrete}>
-							<boxGeometry args={[0.16, 9.1, 0.22]} />
+						<mesh key={`context-pier-${side}-${x}`} position={[x, 6.3, 1.16]} material={materials.facadeConcrete}>
+							<boxGeometry args={[0.16, 12.6, 0.22]} />
 						</mesh>
 					))}
+					<mesh position={[0, 12.62, 0.04]} material={materials.blackSteel}>
+						<boxGeometry args={[10.28, 0.16, 2.45]} />
+					</mesh>
 				</group>
 			))}
 			{/* Continuous street edge: curb, asphalt carriageway and pedestrian paving */}
@@ -309,6 +334,50 @@ export default function ExteriorStorefront({
 					</mesh>
 				</group>
 			))}
+			{/* Spring street planting: restrained planters and blossom trees, kept outside the entrance sightline */}
+			{([-1, 1] as const).map((side) => (
+				<group key={`spring-planter-${side}`} position={[side * 9.45, 0, 3.55]}>
+					<mesh position={[0, 0.24, 0]} castShadow receiveShadow material={materials.planterStone}>
+						<boxGeometry args={[3.25, 0.48, 1.05]} />
+					</mesh>
+					<mesh position={[0, 0.49, 0]} material={materials.springLeaf}>
+						<boxGeometry args={[3.02, 0.06, 0.82]} />
+					</mesh>
+					{[-1.05, -0.35, 0.35, 1.05].map((x, i) => (
+						<group key={`shrub-${side}-${i}`} position={[x, 0.72 + (i % 2) * 0.08, 0]}>
+							<mesh material={materials.springLeaf}>
+								<sphereGeometry args={[0.38, 7, 6]} />
+							</mesh>
+							<mesh position={[0.14, 0.22, 0.16]} material={i % 2 ? materials.springPetal : materials.springCream}>
+								<sphereGeometry args={[0.075, 6, 5]} />
+							</mesh>
+						</group>
+					))}
+				</group>
+			))}
+			{([-1, 1] as const).map((side) => (
+				<group key={`spring-tree-${side}`} position={[side * 16.25, 0, 3.7]}>
+					<mesh position={[0, 1.65, 0]} castShadow material={materials.darkTrim}>
+						<cylinderGeometry args={[0.16, 0.24, 3.3, 7]} />
+					</mesh>
+					{[
+						[-0.62, 3.2, 0],
+						[0.12, 3.65, 0.12],
+						[0.68, 3.12, -0.08],
+						[0, 4.18, -0.12],
+					].map(([x, y, z], i) => (
+						<group key={`canopy-${side}-${i}`} position={[x, y, z]}>
+							<mesh castShadow material={materials.springLeaf}>
+								<sphereGeometry args={[0.92, 8, 7]} />
+							</mesh>
+							<mesh position={[0.48, 0.28, 0.18]} material={i % 2 ? materials.springCream : materials.springPetal}>
+								<sphereGeometry args={[0.12, 6, 5]} />
+							</mesh>
+						</group>
+					))}
+				</group>
+			))}
+
 			{/* Exterior Dark Stone Plaza */}
 			<mesh
 				position={[0, -0.005, 16]}
