@@ -1,10 +1,11 @@
 // TextureContext.tsx
 import { createContext, useContext, useEffect, useMemo, ReactNode } from "react";
 import * as THREE from "three";
+import { useLoader } from "@react-three/fiber";
 
 interface Textures {
-	concreteWall: THREE.CanvasTexture;
-	concreteBump: THREE.CanvasTexture;
+	concreteWall: THREE.Texture;
+	concreteNormal: THREE.Texture;
 	plazaStone: THREE.CanvasTexture;
 	interiorStone: THREE.CanvasTexture;
 	stoneBump: THREE.CanvasTexture;
@@ -24,131 +25,6 @@ function makePrng(initialSeed: number) {
 		seed = (seed * 16807) % 2147483647;
 		return (seed - 1) / 2147483646;
 	};
-}
-
-function createArchitecturalConcreteTextures(
-	repeatX: number,
-	repeatY: number,
-	size = 1024
-): { colorMap: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
-	const colorCanvas = document.createElement("canvas");
-	colorCanvas.width = size;
-	colorCanvas.height = size;
-	const cctx = colorCanvas.getContext("2d");
-
-	const bumpCanvas = document.createElement("canvas");
-	bumpCanvas.width = 512;
-	bumpCanvas.height = 512;
-	const bctx = bumpCanvas.getContext("2d");
-
-	const rand = makePrng(2027);
-
-	if (cctx) {
-		cctx.fillStyle = "#343538";
-		cctx.fillRect(0, 0, size, size);
-
-		// Large soft troweled concrete clouds to break up repetition
-		for (let i = 0; i < 42; i++) {
-			const x = rand() * size;
-			const y = rand() * size;
-			const r = size * (0.14 + rand() * 0.22);
-			const tone = rand() > 0.5 ? 220 : 18;
-			const alpha = 0.018 + rand() * 0.025;
-			const grad = cctx.createRadialGradient(x, y, 0, x, y, r);
-			grad.addColorStop(0, `rgba(${tone},${tone},${tone},${alpha})`);
-			grad.addColorStop(1, `rgba(${tone},${tone},${tone},0)`);
-			cctx.fillStyle = grad;
-			cctx.fillRect(0, 0, size, size);
-		}
-
-		// Fine mineral aggregate speckle
-		for (let i = 0; i < 14000; i++) {
-			const x = rand() * size;
-			const y = rand() * size;
-			const shade = rand() > 0.45 ? 235 : 14;
-			const alpha = 0.012 + rand() * 0.028;
-			cctx.fillStyle = `rgba(${shade},${shade},${shade},${alpha})`;
-			const w = 1 + rand() * 2.4;
-			cctx.fillRect(x, y, w, w);
-		}
-
-		// Architectural panel reveal divisions (asymmetric luxury slab layout)
-		const cols = [0, size * 0.5];
-		const rows = [0, size * 0.34, size * 0.68];
-		cctx.strokeStyle = "rgba(10, 10, 12, 0.42)";
-		cctx.lineWidth = 2.5;
-		for (const x of cols) {
-			if (x === 0) continue;
-			cctx.beginPath();
-			cctx.moveTo(x, 0);
-			cctx.lineTo(x, size);
-			cctx.stroke();
-		}
-		for (const y of rows) {
-			if (y === 0) continue;
-			cctx.beginPath();
-			cctx.moveTo(0, y);
-			cctx.lineTo(size, y);
-			cctx.stroke();
-		}
-
-		// Subtle architectural form-tie recesses near panel corners
-		cctx.fillStyle = "rgba(12, 12, 14, 0.42)";
-		const inset = 34;
-		for (const xBase of [0, size * 0.5]) {
-			for (const yBase of [0, size * 0.34, size * 0.68]) {
-				const wPanel = size * 0.5;
-				const hPanel =
-					yBase === size * 0.68 ? size * 0.32 : size * 0.34;
-				const ties = [
-					[xBase + inset, yBase + inset],
-					[xBase + wPanel - inset, yBase + inset],
-					[xBase + inset, yBase + hPanel - inset],
-					[xBase + wPanel - inset, yBase + hPanel - inset],
-				];
-				for (const [tx, ty] of ties) {
-					cctx.beginPath();
-					cctx.arc(tx, ty, 3.2, 0, Math.PI * 2);
-					cctx.fill();
-				}
-			}
-		}
-	}
-
-	if (bctx) {
-		bctx.fillStyle = "#808080";
-		bctx.fillRect(0, 0, 512, 512);
-		for (let i = 0; i < 9000; i++) {
-			const x = rand() * 512;
-			const y = rand() * 512;
-			const v = Math.floor(110 + rand() * 38);
-			bctx.fillStyle = `rgb(${v},${v},${v})`;
-			bctx.fillRect(x, y, 2, 2);
-		}
-		bctx.strokeStyle = "#363636";
-		bctx.lineWidth = 2;
-		bctx.beginPath();
-		bctx.moveTo(256, 0);
-		bctx.lineTo(256, 512);
-		bctx.moveTo(0, 174);
-		bctx.lineTo(512, 174);
-		bctx.moveTo(0, 348);
-		bctx.lineTo(512, 348);
-		bctx.stroke();
-	}
-
-	const colorMap = new THREE.CanvasTexture(colorCanvas);
-	colorMap.colorSpace = THREE.SRGBColorSpace;
-	colorMap.wrapS = colorMap.wrapT = THREE.RepeatWrapping;
-	colorMap.repeat.set(repeatX, repeatY);
-	colorMap.anisotropy = 4;
-
-	const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-	bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
-	bumpMap.repeat.set(repeatX, repeatY);
-	bumpMap.anisotropy = 4;
-
-	return { colorMap, bumpMap };
 }
 
 function createDarkStoneSlabTextures(
@@ -292,24 +168,33 @@ function createDarkStoneSlabTextures(
 }
 
 export const TextureProvider = ({ children }: { children: ReactNode }) => {
+	const [concreteWall, concreteNormal] = useLoader(THREE.TextureLoader, [
+		"/textures/brushed_concrete_04_diff_1k.jpg",
+		"/textures/brushed_concrete_04_nor_gl_1k.jpg",
+	]);
+
 	const textures = useMemo<Textures>(() => {
-		const concrete = createArchitecturalConcreteTextures(3, 2, 1024);
+		for (const texture of [concreteWall, concreteNormal]) {
+			texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+			texture.repeat.set(3, 2);
+			texture.anisotropy = 4;
+		}
+		concreteWall.colorSpace = THREE.SRGBColorSpace;
+
 		const stone = createDarkStoneSlabTextures(4, 5, 1024);
 		const plaza = createDarkStoneSlabTextures(8, 6, 512);
 
 		return {
-			concreteWall: concrete.colorMap,
-			concreteBump: concrete.bumpMap,
+			concreteWall,
+			concreteNormal,
 			interiorStone: stone.colorMap,
 			stoneBump: stone.bumpMap,
 			plazaStone: plaza.colorMap,
 		};
-	}, []);
+	}, [concreteNormal, concreteWall]);
 
 	useEffect(() => {
 		return () => {
-			textures.concreteWall.dispose();
-			textures.concreteBump.dispose();
 			textures.interiorStone.dispose();
 			textures.stoneBump.dispose();
 			textures.plazaStone.dispose();

@@ -24,7 +24,7 @@ export default function ExteriorStorefront({
 	phase: ScenePhase;
 	onDoorClick: () => void;
 }) {
-	const { concreteWall, concreteBump, plazaStone, stoneBump } = useTextures();
+	const { concreteWall, concreteNormal, plazaStone, stoneBump } = useTextures();
 	const leftDoorPivotRef = useRef<THREE.Group>(null);
 	const rightDoorPivotRef = useRef<THREE.Group>(null);
 	const handleMatRef = useRef<THREE.MeshStandardMaterial>(null);
@@ -33,10 +33,10 @@ export default function ExteriorStorefront({
 	const materials = useMemo(() => {
 		const facadeConcrete = new THREE.MeshStandardMaterial({
 			map: concreteWall,
-			bumpMap: concreteBump,
-			bumpScale: 0.038,
-			color: "#77736d",
-			roughness: 0.97,
+			normalMap: concreteNormal,
+			normalScale: new THREE.Vector2(0.42, 0.42),
+			color: "#c4c0b8",
+			roughness: 0.94,
 			metalness: 0.01,
 		});
 
@@ -122,7 +122,7 @@ export default function ExteriorStorefront({
 			warmCove,
 			plazaMat,
 		};
-	}, [concreteBump, concreteWall, plazaStone, stoneBump]);
+	}, [concreteNormal, concreteWall, plazaStone, stoneBump]);
 
 	useEffect(() => {
 		return () => {
