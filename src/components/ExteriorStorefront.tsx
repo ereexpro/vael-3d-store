@@ -4,7 +4,6 @@ import { ThreeEvent, useFrame } from "@react-three/fiber";
 import {
 	DOOR_HEIGHT,
 	DOOR_OPEN_ANGLE,
-	DOOR_PIVOT_X,
 	DOOR_THICKNESS,
 	DOOR_WIDTH,
 	FACADE_DEPTH,
@@ -25,7 +24,8 @@ export default function ExteriorStorefront({
 	onDoorClick: () => void;
 }) {
 	const { concreteWall, concreteBump, plazaStone, stoneBump } = useTextures();
-	const doorPivotRef = useRef<THREE.Group>(null);
+	const leftDoorPivotRef = useRef<THREE.Group>(null);
+	const rightDoorPivotRef = useRef<THREE.Group>(null);
 	const handleMatRef = useRef<THREE.MeshStandardMaterial>(null);
 	const [doorHovered, setDoorHovered] = useState(false);
 
@@ -133,25 +133,35 @@ export default function ExteriorStorefront({
 
 	useFrame((_, rawDelta) => {
 		const delta = Math.min(rawDelta, 0.15);
-		if (doorPivotRef.current) {
-			if (phase === "exterior") {
-				const targetRotation = doorHovered ? 0.03 : 0;
-				doorPivotRef.current.rotation.y = THREE.MathUtils.damp(
-					doorPivotRef.current.rotation.y,
-					targetRotation,
-					5.5,
-					delta
-				);
-			} else {
-				const startMs = doorOpenStartRef.current ?? performance.now();
-				const t = THREE.MathUtils.clamp(
-					(performance.now() - startMs) / 1050,
-					0,
-					1
-				);
-				const eased = 1 - Math.pow(1 - t, 3);
-				doorPivotRef.current.rotation.y = eased * DOOR_OPEN_ANGLE;
-			}
+		const doorPivots = [
+			{ ref: leftDoorPivotRef, direction: 1 },
+			{ ref: rightDoorPivotRef, direction: -1 },
+		];
+		for (const door of doorPivots) {
+			if (!door.ref.current) continue;
+			const targetRotation =
+				phase === "exterior"
+					? (doorHovered ? door.direction * 0.025 : 0)
+					: door.direction *
+						DOOR_OPEN_ANGLE *
+						(1 -
+							Math.pow(
+								1 -
+									THREE.MathUtils.clamp(
+										(performance.now() -
+											(doorOpenStartRef.current ?? performance.now())) /
+											1050,
+										0,
+										1
+									),
+								3
+							));
+			door.ref.current.rotation.y = THREE.MathUtils.damp(
+				door.ref.current.rotation.y,
+				targetRotation,
+				phase === "exterior" ? 5.5 : 12,
+				delta
+			);
 		}
 		if (handleMatRef.current) {
 			const targetEmissive = doorHovered && phase === "exterior" ? 0.55 : 0.2;
@@ -341,99 +351,90 @@ export default function ExteriorStorefront({
 				</mesh>
 			))}
 
-			{/* Interactive Glass Pivot Door (Hinged at Left Pivot) */}
-			<group ref={doorPivotRef} position={[DOOR_PIVOT_X, 0.02, 0]}>
-				{/* Top & Bottom Black Steel Pivot Clamp Rails */}
-				<mesh
-					position={[DOOR_WIDTH / 2, 0.045, 0]}
-					material={materials.blackSteel}
-				>
-					<boxGeometry args={[DOOR_WIDTH, 0.09, DOOR_THICKNESS + 0.015]} />
-				</mesh>
-				<mesh
-					position={[DOOR_WIDTH / 2, DOOR_HEIGHT - 0.045, 0]}
-					material={materials.blackSteel}
-				>
-					<boxGeometry args={[DOOR_WIDTH, 0.09, DOOR_THICKNESS + 0.015]} />
-				</mesh>
-				{/* Slim Vertical Lock Edge Stile */}
-				<mesh
-					position={[DOOR_WIDTH - 0.02, DOOR_HEIGHT / 2, 0]}
-					material={materials.blackSteel}
-				>
-					<boxGeometry args={[0.04, DOOR_HEIGHT, DOOR_THICKNESS + 0.01]} />
-				</mesh>
-				{/* Hinge Pin Caps (Gold Accent) */}
-				<mesh position={[0.06, 0.095, 0]} material={materials.goldSign}>
-					<cylinderGeometry args={[0.025, 0.025, 0.02, 16]} />
-				</mesh>
-				<mesh
-					position={[0.06, DOOR_HEIGHT - 0.095, 0]}
-					material={materials.goldSign}
-				>
-					<cylinderGeometry args={[0.025, 0.025, 0.02, 16]} />
-				</mesh>
-
-				{/* Main Transparent Glass Panel */}
-				<mesh
-					position={[DOOR_WIDTH / 2, DOOR_HEIGHT / 2, 0]}
-					material={materials.glassDoor}
-					renderOrder={2}
-				>
-					<boxGeometry
-						args={[DOOR_WIDTH - 0.04, DOOR_HEIGHT - 0.18, 0.028]}
-					/>
-				</mesh>
-
-				{/* Brushed-Gold Architectural Pull Handle (Exterior + Interior) */}
-				{[0.075, -0.075].map((zOff, idx) => (
+			{/* Symmetrical double-leaf glass entrance — both leaves open inward */}
+			{([-1, 1] as const).map((side) => {
+				const leafWidth = DOOR_WIDTH / 2;
+				const isLeft = side === -1;
+				const pivotX = side * leafWidth;
+				const localCenterX = isLeft ? leafWidth / 2 : -leafWidth / 2;
+				const pivotRef = isLeft ? leftDoorPivotRef : rightDoorPivotRef;
+				return (
 					<group
-						key={`handle-${idx}`}
-						position={[DOOR_WIDTH - 0.2, 1.38, zOff]}
+						key={`glass-door-leaf-${side}`}
+						ref={pivotRef}
+						position={[pivotX, 0.02, 0]}
 					>
-						<mesh>
-							<cylinderGeometry args={[0.018, 0.018, 1.18, 16]} />
-							<meshStandardMaterial
-								ref={idx === 0 ? handleMatRef : undefined}
-								color={VAEL_COLORS.gold}
-								roughness={0.22}
-								metalness={0.92}
-								emissive={VAEL_COLORS.gold}
-								emissiveIntensity={0.2}
-							/>
+						{/* Slim black-metal perimeter frame */}
+						<mesh position={[localCenterX, 0.045, 0]} material={materials.blackSteel}>
+							<boxGeometry args={[leafWidth, 0.09, DOOR_THICKNESS + 0.015]} />
 						</mesh>
-						{/* Top & bottom handle standoffs */}
-						<mesh
-							position={[0, 0.42, -zOff * 0.5]}
-							rotation={[Math.PI / 2, 0, 0]}
-							material={materials.goldSign}
-						>
-							<cylinderGeometry args={[0.014, 0.014, Math.abs(zOff), 12]} />
+						<mesh position={[localCenterX, DOOR_HEIGHT - 0.045, 0]} material={materials.blackSteel}>
+							<boxGeometry args={[leafWidth, 0.09, DOOR_THICKNESS + 0.015]} />
 						</mesh>
 						<mesh
-							position={[0, -0.42, -zOff * 0.5]}
-							rotation={[Math.PI / 2, 0, 0]}
-							material={materials.goldSign}
+							position={[isLeft ? leafWidth - 0.02 : -leafWidth + 0.02, DOOR_HEIGHT / 2, 0]}
+							material={materials.blackSteel}
 						>
-							<cylinderGeometry args={[0.014, 0.014, Math.abs(zOff), 12]} />
+							<boxGeometry args={[0.04, DOOR_HEIGHT, DOOR_THICKNESS + 0.01]} />
 						</mesh>
+						{/* Fine gold hinge caps */}
+						{[0.095, DOOR_HEIGHT - 0.095].map((y) => (
+							<mesh key={y} position={[0, y, 0]} material={materials.goldSign}>
+								<cylinderGeometry args={[0.025, 0.025, 0.02, 12]} />
+							</mesh>
+						))}
+						{/* Full-height clear glass leaf */}
+						<mesh position={[localCenterX, DOOR_HEIGHT / 2, 0]} material={materials.glassDoor} renderOrder={2}>
+							<boxGeometry args={[leafWidth - 0.055, DOOR_HEIGHT - 0.18, 0.028]} />
+						</mesh>
+						{/* One elegant brushed-gold pull on each leaf, mirrored around the centre */}
+						<group
+							position={[isLeft ? leafWidth - 0.2 : -leafWidth + 0.2, 1.38, 0.075]}
+						>
+							<mesh>
+								<cylinderGeometry args={[0.018, 0.018, 1.18, 12]} />
+								<meshStandardMaterial
+									ref={isLeft ? handleMatRef : undefined}
+									color={VAEL_COLORS.gold}
+									roughness={0.24}
+									metalness={0.9}
+									emissive={VAEL_COLORS.gold}
+									emissiveIntensity={0.18}
+								/>
+							</mesh>
+							{[-0.42, 0.42].map((y) => (
+								<mesh key={y} position={[0, y, -0.075]} rotation={[Math.PI / 2, 0, 0]} material={materials.goldSign}>
+									<cylinderGeometry args={[0.014, 0.014, 0.15, 10]} />
+								</mesh>
+							))}
+						</group>
 					</group>
-				))}
+				);
+			})}
 
-				{/* Generous Invisible Hit Target for Easy Mouse & Touch Clicking */}
-				<mesh
-					position={[DOOR_WIDTH / 2, DOOR_HEIGHT / 2, 0]}
-					onClick={handleTriggerDoor}
-					onPointerOver={(e) => {
-						e.stopPropagation();
-						if (phase === "exterior") setDoorHovered(true);
-					}}
-					onPointerOut={() => setDoorHovered(false)}
-				>
-					<boxGeometry args={[DOOR_WIDTH + 0.15, DOOR_HEIGHT, 0.24]} />
-					<meshBasicMaterial transparent opacity={0} depthWrite={false} />
-				</mesh>
-			</group>
+			{/* Narrow central meeting stile creates a crisp architectural double-door seam */}
+			<mesh position={[0, DOOR_HEIGHT / 2, 0.018]} material={materials.blackSteel}>
+				<boxGeometry args={[0.035, DOOR_HEIGHT - 0.02, 0.065]} />
+			</mesh>
+
+			{/* Generous invisible hit area spans both leaves for easy touch and mouse entry */}
+			<mesh
+				position={[0, DOOR_HEIGHT / 2, 0]}
+				onClick={handleTriggerDoor}
+				onPointerOver={(e) => {
+					e.stopPropagation();
+					if (phase === "exterior") setDoorHovered(true);
+				}}
+				onPointerOut={() => setDoorHovered(false)}
+			>
+				<boxGeometry args={[DOOR_WIDTH + 0.15, DOOR_HEIGHT, 0.24]} />
+				<meshBasicMaterial transparent opacity={0} depthWrite={false} />
+			</mesh>
+
+			{/* Subtle brass sightline in the floor guides the eye into the entrance */}
+			<mesh position={[0, 0.031, 0.78]} material={materials.goldSign}>
+				<boxGeometry args={[PORTAL_WIDTH - 0.42, 0.006, 0.018]} />
+			</mesh>
 
 			{/* Reserved exterior brand panel — intentionally blank until the official logo is supplied */}
 			<group position={[0, 4.62, FACADE_DEPTH / 2 + 0.025]}>
