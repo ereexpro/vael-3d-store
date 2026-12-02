@@ -314,7 +314,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 						rendererRef.current = gl;
 						gl.outputColorSpace = THREE.SRGBColorSpace;
 						gl.toneMapping = THREE.ACESFilmicToneMapping;
-						gl.toneMappingExposure = 1.16;
+						gl.toneMappingExposure = 1.08;
 						gl.shadowMap.enabled = !softwareGl;
 						gl.shadowMap.type = THREE.PCFSoftShadowMap;
 
