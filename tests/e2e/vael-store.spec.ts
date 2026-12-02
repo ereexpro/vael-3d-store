@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 test("VAEL storefront renders and the entrance transition completes", async ({ page }, testInfo) => {
-  test.setTimeout(90_000);
+  // Software WebGL in CI is slow; allow enough time for two captures.
+  test.setTimeout(180_000);
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
@@ -28,7 +29,8 @@ test("VAEL storefront renders and the entrance transition completes", async ({ p
   await page.screenshot({
     path: testInfo.outputPath("vael-exterior.png"),
     fullPage: false,
-    timeout: 25_000,
+    animations: "disabled",
+    timeout: 60_000,
   });
 
   await page.getByRole("button", { name: /ENTER VAEL/i }).click();
@@ -39,7 +41,8 @@ test("VAEL storefront renders and the entrance transition completes", async ({ p
   await page.screenshot({
     path: testInfo.outputPath("vael-interior.png"),
     fullPage: false,
-    timeout: 25_000,
+    animations: "disabled",
+    timeout: 60_000,
   });
 
   expect(pageErrors, "Uncaught browser errors").toEqual([]);
