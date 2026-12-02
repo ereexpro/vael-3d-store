@@ -16,7 +16,6 @@ import {
 } from "../lib/consts";
 import { useTextures } from "../lib/context/TextureContext";
 import { ScenePhase } from "../lib/models";
-import VaelBrandSignature from "./VaelBrandSignature";
 
 export default function ExteriorStorefront({
 	phase,
@@ -415,14 +414,22 @@ export default function ExteriorStorefront({
 				</mesh>
 			</group>
 
-			{/* Exterior Brand Signature: Reserved Emblem Area + 3D Metallic-Gold VAEL Wordmark */}
-			<VaelBrandSignature
-				position={[0, 4.62, FACADE_DEPTH / 2 + 0.025]}
-				scale={0.92}
-				showBacking
-				showBacklight
-				castShadow
-			/>
+			{/* Reserved exterior brand panel — intentionally blank until the official logo is supplied */}
+			<group position={[0, 4.62, FACADE_DEPTH / 2 + 0.025]}>
+				<mesh material={materials.blackSteel}>
+					<boxGeometry args={[4.8, 1.28, 0.12]} />
+				</mesh>
+				{[
+					{ position: [0, 0.61, 0.066], size: [4.66, 0.012, 0.012] },
+					{ position: [0, -0.61, 0.066], size: [4.66, 0.012, 0.012] },
+					{ position: [-2.34, 0, 0.066], size: [0.012, 1.22, 0.012] },
+					{ position: [2.34, 0, 0.066], size: [0.012, 1.22, 0.012] },
+				].map((edge, index) => (
+					<mesh key={index} position={edge.position as [number, number, number]} material={materials.goldSign}>
+						<boxGeometry args={edge.size as [number, number, number]} />
+					</mesh>
+				))}
+			</group>
 
 			{/* Warm Architectural Exterior Lighting */}
 			{/* Entrance portal warm wash */}
