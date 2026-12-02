@@ -35,8 +35,10 @@ export default function ExteriorStorefront({
 			map: concreteWall,
 			bumpMap: concreteBump,
 			bumpScale: 0.038,
-			color: "#151412",
-			roughness: 0.78,
+			// Keep the albedo tint close to neutral: the procedural concrete map already carries the dark graphite tone.
+			// Multiplying it by near-black would crush its mineral detail into a flat silhouette.
+			color: "#c8c2b8",
+			roughness: 0.84,
 			metalness: 0.12,
 		});
 
@@ -107,8 +109,9 @@ export default function ExteriorStorefront({
 			map: plazaStone,
 			bumpMap: stoneBump,
 			bumpScale: 0.016,
-			color: "#171719",
-			roughness: 0.84,
+			// The generated stone map is already dark; a neutral tint preserves its slab grain and joints.
+			color: "#c8c8c8",
+			roughness: 0.88,
 			metalness: 0.08,
 		});
 
