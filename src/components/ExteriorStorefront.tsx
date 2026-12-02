@@ -256,6 +256,30 @@ export default function ExteriorStorefront({
 				<boxGeometry args={[PORTAL_WIDTH, lintelHeight, FACADE_DEPTH]} />
 			</mesh>
 
+			{/* Facade Shadow-Joint Rhythm — fine reveals break the concrete into calm architectural bays */}
+			{[-1, 1].flatMap((side) =>
+				[-1.72, 1.72].map((offset) => (
+					<mesh
+						key={`facade-shadow-joint-${side}-${offset}`}
+						position={[side * pierCenterX + offset, FACADE_HEIGHT / 2, FACADE_DEPTH / 2 + 0.002]}
+						material={materials.darkTrim}
+					>
+						<boxGeometry args={[0.012, FACADE_HEIGHT - 0.42, 0.008]} />
+					</mesh>
+				))
+			)}
+			{/* Low dark-stone base plinths ground both concrete facade piers */}
+			{[-1, 1].map((side) => (
+				<group key={`facade-base-plinth-${side}`} position={[side * pierCenterX, 0, 0]}>
+					<mesh position={[0, 0.075, FACADE_DEPTH / 2 + 0.035]} material={materials.blackSteel}>
+						<boxGeometry args={[pierWidth, 0.15, 0.07]} />
+					</mesh>
+					<mesh position={[0, 0.158, FACADE_DEPTH / 2 + 0.076]} material={materials.goldSign}>
+						<boxGeometry args={[pierWidth - 0.08, 0.008, 0.008]} />
+					</mesh>
+				</group>
+			))}
+
 			{/* Architectural Black Steel Parapet Coping & Vertical Fin Channels */}
 			<mesh
 				position={[0, FACADE_HEIGHT + 0.06, 0]}
