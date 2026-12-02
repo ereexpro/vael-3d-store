@@ -181,6 +181,21 @@ export default function InteriorBlockout({
 				<planeGeometry args={[INTERIOR_WIDTH, INTERIOR_DEPTH]} />
 			</mesh>
 
+			{/* Perspective floor inlays subtly pull the eye toward the rear feature wall */}
+			{[-5.15, 5.15].map((x) => (
+				<mesh
+					key={`gallery-perspective-inlay-${x}`}
+					position={[x, 0.012, centerZ]}
+					material={materials.goldInlay}
+				>
+					<boxGeometry args={[0.012, 0.003, INTERIOR_DEPTH - 1.1]} />
+				</mesh>
+			))}
+			{/* Dark central circulation runner creates a quiet runway-like axis */}
+			<mesh position={[0, 0.009, centerZ]} material={materials.matteBlack}>
+				<boxGeometry args={[0.018, 0.002, INTERIOR_DEPTH - 1.1]} />
+			</mesh>
+
 			{/* Matte Industrial Ceiling */}
 			<mesh
 				position={[0, INTERIOR_HEIGHT, centerZ]}
