@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -10,8 +10,11 @@ import { TextureProvider } from "../lib/context/TextureContext";
 import { Loader } from "./Loader";
 import CameraRig from "./CameraRig";
 import ExteriorStorefront from "./ExteriorStorefront";
-import InteriorBlockout from "./InteriorBlockout";
-import ProductDetailPanel from "./ProductDetailPanel";
+
+// Keep the initial exterior route lean: interior geometry and product UI are
+// downloaded only when the visitor enters the store or opens a product.
+const InteriorBlockout = lazy(() => import("./InteriorBlockout"));
+const ProductDetailPanel = lazy(() => import("./ProductDetailPanel"));
 
 export type VirtualShopProps = {
 	products?: Product[];
@@ -377,10 +380,12 @@ export default function VirtualShop(_props: VirtualShopProps) {
 							)}
 
 							{phase !== "exterior" && (
-								<InteriorBlockout
-									interactive={phase === "interior" && !selectedProduct}
-									onSelectGarment={handleSelectGarment}
-								/>
+								<Suspense fallback={null}>
+									<InteriorBlockout
+										interactive={phase === "interior" && !selectedProduct}
+										onSelectGarment={handleSelectGarment}
+									/>
+								</Suspense>
 							)}
 						</TextureProvider>
 					</Suspense>
@@ -388,10 +393,12 @@ export default function VirtualShop(_props: VirtualShopProps) {
 			)}
 
 			{selectedProduct && (
-				<ProductDetailPanel
-					product={selectedProduct}
-					onClose={handleCloseProduct}
-				/>
+				<Suspense fallback={null}>
+					<ProductDetailPanel
+						product={selectedProduct}
+						onClose={handleCloseProduct}
+					/>
+				</Suspense>
 			)}
 
 			{/* VAEL Branded Preloader Overlay */}
