@@ -62,17 +62,17 @@ export default function ExteriorStorefront({
 
 		// Smoked architectural glazing: darker body, crisp reflections and controlled transparency.
 		const glassDoor = new THREE.MeshPhysicalMaterial({
-			color: "#a9b0aa",
-			roughness: 0.13,
+			color: "#9da69f",
+			roughness: 0.16,
 			metalness: 0,
-			ior: 1.52,
-			thickness: 0.025,
-			transmission: 0.28,
-			attenuationColor: new THREE.Color("#9ca69f"),
-			attenuationDistance: 5.5,
-			envMapIntensity: 1.95,
-			clearcoat: 0.95,
-			clearcoatRoughness: 0.045,
+			ior: 1.48,
+			thickness: 0.018,
+			transmission: 0.68,
+			attenuationColor: new THREE.Color("#d2d8cf"),
+			attenuationDistance: 16,
+			envMapIntensity: 0.72,
+			clearcoat: 0.72,
+			clearcoatRoughness: 0.07,
 			transparent: false,
 			opacity: 1,
 			depthWrite: true,
@@ -81,17 +81,17 @@ export default function ExteriorStorefront({
 
 		// Clear entrance glazing: keep the interior visible while retaining subtle reflections.
 		const clearDoorGlass = new THREE.MeshPhysicalMaterial({
-			color: "#dce2da",
-			roughness: 0.09,
+			color: "#eef0e9",
+			roughness: 0.1,
 			metalness: 0,
-			ior: 1.52,
-			thickness: 0.012,
-			transmission: 0.82,
-			attenuationColor: new THREE.Color("#e3e8df"),
-			attenuationDistance: 18,
-			envMapIntensity: 1.65,
-			clearcoat: 0.85,
-			clearcoatRoughness: 0.035,
+			ior: 1.48,
+			thickness: 0.01,
+			transmission: 0.92,
+			attenuationColor: new THREE.Color("#f1eee3"),
+			attenuationDistance: 28,
+			envMapIntensity: 0.62,
+			clearcoat: 0.7,
+			clearcoatRoughness: 0.055,
 			transparent: false,
 			opacity: 1,
 			depthWrite: true,
@@ -246,8 +246,17 @@ export default function ExteriorStorefront({
 				<boxGeometry args={[14.12, 0.035, 0.82]} />
 			</mesh>
 			{/* VAEL flagship massing: a second architectural volume rises above the retail level */}
-			<mesh position={[0, 7.48, -0.72]} castShadow receiveShadow material={materials.facadeConcrete}>
-				<boxGeometry args={[17.2, 3.76, 2.45]} />
+			{/* Split stone massing leaves a real recessed aperture behind the upper glazing. */}
+			{([-1, 1] as const).map((side) => (
+				<mesh key={`upper-window-side-mass-${side}`} position={[side * 7.42, 7.48, -0.72]} castShadow receiveShadow material={materials.facadeConcrete}>
+					<boxGeometry args={[2.36, 3.76, 2.45]} />
+				</mesh>
+			))}
+			<mesh position={[0, 6.085, -0.72]} castShadow receiveShadow material={materials.facadeConcrete}>
+				<boxGeometry args={[12.48, 0.97, 2.45]} />
+			</mesh>
+			<mesh position={[0, 8.975, -0.72]} castShadow receiveShadow material={materials.facadeConcrete}>
+				<boxGeometry args={[12.48, 0.77, 2.45]} />
 			</mesh>
 			{/* A projecting upper cornice and shadow reveal separate the building's architectural levels */}
 			<mesh position={[0, 9.42, -0.69]} castShadow material={materials.facadeConcrete}>
