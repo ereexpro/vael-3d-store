@@ -33,16 +33,16 @@ export default function ExteriorStorefront({
 		const facadeConcrete = new THREE.MeshStandardMaterial({
 			map: concreteWall,
 			bumpMap: concreteBump,
-			bumpScale: 0.026,
-			color: "#d0d0ce",
-			roughness: 0.93,
-			metalness: 0.015,
+			bumpScale: 0.038,
+			color: "#77736d",
+			roughness: 0.97,
+			metalness: 0.01,
 		});
 
 		const blackSteel = new THREE.MeshStandardMaterial({
-			color: VAEL_COLORS.black,
-			roughness: 0.43,
-			metalness: 0.78,
+			color: "#17191b",
+			roughness: 0.34,
+			metalness: 0.68,
 		});
 
 		const darkTrim = new THREE.MeshStandardMaterial({
@@ -52,25 +52,23 @@ export default function ExteriorStorefront({
 		});
 
 		const goldSign = new THREE.MeshStandardMaterial({
-			color: VAEL_COLORS.gold,
-			roughness: 0.28,
-			metalness: 0.9,
-			emissive: new THREE.Color("#4a3712"),
-			emissiveIntensity: 0.16,
+			color: "#8d7656",
+			roughness: 0.42,
+			metalness: 0.72,
 		});
 
 		const glassDoor = new THREE.MeshPhysicalMaterial({
-			color: "#eef2f3",
-			roughness: 0.035,
+			color: "#e8ecec",
+			roughness: 0.085,
 			metalness: 0,
 			ior: 1.48,
-			thickness: 0.12,
-			transmission: 0.94,
-			attenuationColor: new THREE.Color("#d8e0e4"),
-			attenuationDistance: 8,
-			envMapIntensity: 1.25,
-			clearcoat: 1.0,
-			clearcoatRoughness: 0.035,
+			thickness: 0.045,
+			transmission: 0.72,
+			attenuationColor: new THREE.Color("#d5dcdd"),
+			attenuationDistance: 12,
+			envMapIntensity: 0.82,
+			clearcoat: 0.72,
+			clearcoatRoughness: 0.12,
 			transparent: false,
 			opacity: 1,
 			depthWrite: true,
@@ -181,9 +179,14 @@ export default function ExteriorStorefront({
 		}
 	};
 
-	const pierWidth = (FACADE_WIDTH - PORTAL_WIDTH) / 2;
-	const pierCenterX = PORTAL_WIDTH / 2 + pierWidth / 2;
-	const lintelHeight = FACADE_HEIGHT - PORTAL_HEIGHT;
+	const outerPierWidth = 1.12;
+	const outerPierCenter = FACADE_WIDTH / 2 - outerPierWidth / 2;
+	const innerPierWidth = 0.42;
+	const innerPierCenter = PORTAL_WIDTH / 2 + innerPierWidth / 2;
+	const displayGlassWidth = 3.88;
+	const displayGlassCenter = 3.98;
+	const displayGlassHeight = 4.18;
+	const displayGlassY = 2.42;
 	const sidelightWidth = (PORTAL_WIDTH - 0.14 - DOOR_WIDTH) / 2;
 
 	return (
@@ -198,128 +201,74 @@ export default function ExteriorStorefront({
 				<planeGeometry args={[48, 32]} />
 			</mesh>
 
-			{/* Stone approach apron — same mineral finish as the plaza, with precise expansion joints */}
-			<mesh
-				position={[0, 0.008, 1.85]}
-				receiveShadow
-				material={materials.plazaMat}
-			>
-				<boxGeometry args={[4.8, 0.016, 3.2]} />
+			{/* Broad mineral-stone approach apron with restrained construction joints */}
+			<mesh position={[0, 0.008, 1.85]} receiveShadow material={materials.plazaMat}>
+				<boxGeometry args={[8.8, 0.016, 3.6]} />
 			</mesh>
-			{/* Fine recessed joints divide the approach into large architectural stone slabs */}
-			{[-1.2, 0, 1.2].map((x) => (
+			{[-2.2, 0, 2.2].map((x) => (
 				<mesh key={"apron-joint-x-" + x} position={[x, 0.017, 1.85]} material={materials.darkTrim}>
-					<boxGeometry args={[0.012, 0.002, 3.16]} />
+					<boxGeometry args={[0.008, 0.002, 3.56]} />
 				</mesh>
 			))}
-			{[1.05, 1.85, 2.65].map((z) => (
+			{[0.95, 2.05, 3.15].map((z) => (
 				<mesh key={"apron-joint-z-" + z} position={[0, 0.017, z]} material={materials.darkTrim}>
-					<boxGeometry args={[4.76, 0.002, 0.012]} />
+					<boxGeometry args={[8.76, 0.002, 0.008]} />
 				</mesh>
 			))}
-			{/* Converging Brass Approach Lines — a restrained perspective cue toward the entrance */}
-			{[-1, 1].map((side) => (
-				<mesh
-					key={`approach-brass-line-${side}`}
-					position={[side * 1.72, 0.019, 1.88]}
-					rotation={[0, side * 0.28, 0]}
-					material={materials.goldSign}
-				>
-					<boxGeometry args={[0.012, 0.003, 2.35]} />
-				</mesh>
-			))}
-
-			{/* Narrow linear drainage channel set just beyond the entrance threshold */}
-			<mesh position={[0, 0.019, 0.58]} material={materials.blackSteel}>
-				<boxGeometry args={[PORTAL_WIDTH - 0.18, 0.004, 0.045]} />
-			</mesh>
-
-			{/* Brushed Steel & Gold Threshold Sill */}
+			{/* Recessed dark-stone threshold and flush drainage slot */}
 			<mesh position={[0, 0.018, 0.02]} material={materials.blackSteel}>
-				<boxGeometry args={[PORTAL_WIDTH, 0.022, 0.62]} />
+				<boxGeometry args={[PORTAL_WIDTH + 0.18, 0.022, 0.58]} />
 			</mesh>
-			<mesh position={[0, 0.029, 0.32]} material={materials.goldSign}>
-				<boxGeometry args={[PORTAL_WIDTH, 0.004, 0.03]} />
-			</mesh>
-
-			{/* Monolithic Concrete Facade Piers & Lintel */}
-			<mesh
-				position={[-pierCenterX, FACADE_HEIGHT / 2, 0]}
-				castShadow
-				receiveShadow
-				material={materials.facadeConcrete}
-			>
-				<boxGeometry args={[pierWidth, FACADE_HEIGHT, FACADE_DEPTH]} />
-			</mesh>
-			<mesh
-				position={[pierCenterX, FACADE_HEIGHT / 2, 0]}
-				castShadow
-				receiveShadow
-				material={materials.facadeConcrete}
-			>
-				<boxGeometry args={[pierWidth, FACADE_HEIGHT, FACADE_DEPTH]} />
-			</mesh>
-			<mesh
-				position={[0, PORTAL_HEIGHT + lintelHeight / 2, 0]}
-				castShadow
-				receiveShadow
-				material={materials.facadeConcrete}
-			>
-				<boxGeometry args={[PORTAL_WIDTH, lintelHeight, FACADE_DEPTH]} />
+			<mesh position={[0, 0.019, 0.56]} material={materials.blackSteel}>
+				<boxGeometry args={[FACADE_WIDTH - 2.2, 0.004, 0.035]} />
 			</mesh>
 
-			{/* Facade Shadow-Joint Rhythm — fine reveals break the concrete into calm architectural bays */}
-			{[-1, 1].flatMap((side) =>
-				[-1.72, 1.72].map((offset) => (
-					<mesh
-						key={`facade-shadow-joint-${side}-${offset}`}
-						position={[side * pierCenterX + offset, FACADE_HEIGHT / 2, FACADE_DEPTH / 2 + 0.002]}
-						material={materials.darkTrim}
-					>
-						<boxGeometry args={[0.012, FACADE_HEIGHT - 0.42, 0.008]} />
-					</mesh>
-				))
-			)}
-			{/* Low dark-stone base plinths ground both concrete facade piers */}
+			{/* Rebuilt facade: solid end piers, slim portal returns and a continuous upper stone beam */}
 			{[-1, 1].map((side) => (
-				<group key={`facade-base-plinth-${side}`} position={[side * pierCenterX, 0, 0]}>
-					<mesh position={[0, 0.075, FACADE_DEPTH / 2 + 0.035]} material={materials.blackSteel}>
-						<boxGeometry args={[pierWidth, 0.15, 0.07]} />
-					</mesh>
-					<mesh position={[0, 0.158, FACADE_DEPTH / 2 + 0.076]} material={materials.goldSign}>
-						<boxGeometry args={[pierWidth - 0.08, 0.008, 0.008]} />
-					</mesh>
-				</group>
-			))}
-
-			{/* Architectural Black Steel Parapet Coping & Vertical Fin Channels */}
-			<mesh
-				position={[0, FACADE_HEIGHT + 0.06, 0]}
-				material={materials.blackSteel}
-			>
-				<boxGeometry args={[FACADE_WIDTH + 0.16, 0.12, FACADE_DEPTH + 0.12]} />
-			</mesh>
-			{[-5.2, -1.68, 1.68, 5.2].map((x) => (
-				<mesh
-					key={`fin-${x}`}
-					position={[x, FACADE_HEIGHT / 2, FACADE_DEPTH / 2 + 0.02]}
-					material={materials.blackSteel}
-				>
-					<boxGeometry args={[0.06, FACADE_HEIGHT, 0.04]} />
+				<mesh key={`outer-stone-pier-${side}`} position={[side * outerPierCenter, FACADE_HEIGHT / 2, 0]} castShadow receiveShadow material={materials.facadeConcrete}>
+					<boxGeometry args={[outerPierWidth, FACADE_HEIGHT, FACADE_DEPTH]} />
 				</mesh>
 			))}
+			{[-1, 1].map((side) => (
+				<mesh key={`inner-stone-return-${side}`} position={[side * innerPierCenter, 2.38, 0]} castShadow receiveShadow material={materials.facadeConcrete}>
+					<boxGeometry args={[innerPierWidth, 4.76, FACADE_DEPTH]} />
+				</mesh>
+			))}
+			<mesh position={[0, 5.18, 0]} castShadow receiveShadow material={materials.facadeConcrete}>
+				<boxGeometry args={[FACADE_WIDTH, 0.84, FACADE_DEPTH]} />
+			</mesh>
 
-			{/* Flanking Recessed Warm Architectural Light Slits */}
-			{[-3.45, 3.45].map((x) => (
-				<group key={`slit-${x}`} position={[x, 1.85, FACADE_DEPTH / 2 + 0.01]}>
-					<mesh material={materials.blackSteel}>
-						<boxGeometry args={[0.24, 3.3, 0.03]} />
+			{/* Full-height fixed display glazing: the storefront is now visibly a fashion boutique */}
+			{[-1, 1].map((side) => (
+				<group key={`showcase-glazing-${side}`}>
+					<mesh position={[side * displayGlassCenter, displayGlassY, 0.012]} material={materials.glassDoor} renderOrder={2}>
+						<boxGeometry args={[displayGlassWidth, displayGlassHeight, 0.035]} />
 					</mesh>
-					<mesh position={[0, 0, 0.012]} material={materials.warmCove}>
-						<boxGeometry args={[0.045, 3.1, 0.015]} />
+					{[-1, 1].map((edge) => (
+						<mesh key={`showcase-edge-${side}-${edge}`} position={[side * displayGlassCenter + edge * (displayGlassWidth / 2), displayGlassY, 0.045]} material={materials.blackSteel}>
+							<boxGeometry args={[0.045, displayGlassHeight + 0.06, 0.07]} />
+						</mesh>
+					))}
+					<mesh position={[side * displayGlassCenter, 0.31, 0.055]} material={materials.blackSteel}>
+						<boxGeometry args={[displayGlassWidth, 0.12, 0.12]} />
+					</mesh>
+					<mesh position={[side * displayGlassCenter, 4.53, 0.045]} material={materials.blackSteel}>
+						<boxGeometry args={[displayGlassWidth, 0.045, 0.07]} />
+					</mesh>
+					<mesh position={[side * displayGlassCenter, displayGlassY, 0.052]} material={materials.blackSteel}>
+						<boxGeometry args={[0.035, displayGlassHeight, 0.065]} />
 					</mesh>
 				</group>
 			))}
+			{[-1, 1].map((side) => (
+				<mesh key={`showcase-sill-${side}`} position={[side * displayGlassCenter, 0.13, 0.035]} material={materials.blackSteel}>
+					<boxGeometry args={[displayGlassWidth + 0.08, 0.22, 0.16]} />
+				</mesh>
+			))}
+			{/* Minimal dark canopy edge creates a real shadow line */}
+			<mesh position={[0, 5.57, 0.015]} material={materials.blackSteel}>
+				<boxGeometry args={[FACADE_WIDTH + 0.08, 0.06, FACADE_DEPTH + 0.08]} />
+			</mesh>
 
 			{/* Black Steel Entrance Portal Surround */}
 			{/* Left Jamb */}
@@ -467,26 +416,19 @@ export default function ExteriorStorefront({
 				<meshBasicMaterial transparent opacity={0} depthWrite={false} />
 			</mesh>
 
-			{/* Subtle brass sightline in the floor guides the eye into the entrance */}
-			<mesh position={[0, 0.031, 0.78]} material={materials.goldSign}>
-				<boxGeometry args={[PORTAL_WIDTH - 0.42, 0.006, 0.018]} />
+			{/* Flush dark floor joint at the entrance */}
+			<mesh position={[0, 0.031, 0.78]} material={materials.darkTrim}>
+				<boxGeometry args={[PORTAL_WIDTH - 0.42, 0.004, 0.012]} />
 			</mesh>
 
-			{/* Reserved exterior brand panel — intentionally blank until the official logo is supplied */}
-			<group position={[0, 4.62, FACADE_DEPTH / 2 + 0.025]}>
+			{/* Reserved blank identity plaque integrated into the stone header */}
+			<group position={[0, 4.38, FACADE_DEPTH / 2 + 0.035]}>
 				<mesh material={materials.blackSteel}>
-					<boxGeometry args={[4.8, 1.28, 0.12]} />
+					<boxGeometry args={[4.5, 0.72, 0.09]} />
 				</mesh>
-				{[
-					{ position: [0, 0.61, 0.066], size: [4.66, 0.012, 0.012] },
-					{ position: [0, -0.61, 0.066], size: [4.66, 0.012, 0.012] },
-					{ position: [-2.34, 0, 0.066], size: [0.012, 1.22, 0.012] },
-					{ position: [2.34, 0, 0.066], size: [0.012, 1.22, 0.012] },
-				].map((edge, index) => (
-					<mesh key={index} position={edge.position as [number, number, number]} material={materials.goldSign}>
-						<boxGeometry args={edge.size as [number, number, number]} />
-					</mesh>
-				))}
+				<mesh position={[0, 0, 0.05]} material={materials.darkTrim}>
+					<boxGeometry args={[4.42, 0.64, 0.012]} />
+				</mesh>
 			</group>
 
 			{/* Layered warm architectural lighting — restrained, camera-facing and mobile-conscious */}
