@@ -35,40 +35,42 @@ export default function ExteriorStorefront({
 			map: concreteWall,
 			bumpMap: concreteBump,
 			bumpScale: 0.038,
-			color: "#77736d",
-			roughness: 0.97,
-			metalness: 0.01,
+			// Keep the albedo tint close to neutral: the procedural concrete map already carries the dark graphite tone.
+			// Multiplying it by near-black would crush its mineral detail into a flat silhouette.
+			color: "#c8c2b8",
+			roughness: 0.84,
+			metalness: 0.12,
 		});
 
 		const blackSteel = new THREE.MeshStandardMaterial({
-			color: "#17191b",
-			roughness: 0.34,
-			metalness: 0.68,
+			color: "#08090A",
+			roughness: 0.3,
+			metalness: 0.72,
 		});
 
 		const darkTrim = new THREE.MeshStandardMaterial({
-			color: "#1b1c1f",
-			roughness: 0.56,
-			metalness: 0.52,
+			color: "#121212",
+			roughness: 0.48,
+			metalness: 0.58,
 		});
 
 		const goldSign = new THREE.MeshStandardMaterial({
-			color: "#8d7656",
-			roughness: 0.42,
-			metalness: 0.72,
+			color: "#C6A45A",
+			roughness: 0.28,
+			metalness: 0.88,
 		});
 
 		// Smoked architectural glazing: darker body, crisp reflections and controlled transparency.
 		const glassDoor = new THREE.MeshPhysicalMaterial({
-			color: "#89999d",
-			roughness: 0.12,
+			color: "#718589",
+			roughness: 0.16,
 			metalness: 0,
 			ior: 1.52,
 			thickness: 0.025,
-			transmission: 0.38,
+			transmission: 0.28,
 			attenuationColor: new THREE.Color("#66777c"),
 			attenuationDistance: 5.5,
-			envMapIntensity: 1.35,
+			envMapIntensity: 1.55,
 			clearcoat: 0.95,
 			clearcoatRoughness: 0.045,
 			transparent: false,
@@ -79,15 +81,15 @@ export default function ExteriorStorefront({
 
 		// Clear entrance glazing: keep the interior visible while retaining subtle reflections.
 		const clearDoorGlass = new THREE.MeshPhysicalMaterial({
-			color: "#edf3f3",
-			roughness: 0.055,
+			color: "#b7c4c3",
+			roughness: 0.085,
 			metalness: 0,
 			ior: 1.52,
 			thickness: 0.012,
-			transmission: 0.92,
+			transmission: 0.82,
 			attenuationColor: new THREE.Color("#e4eeee"),
 			attenuationDistance: 18,
-			envMapIntensity: 1.05,
+			envMapIntensity: 1.3,
 			clearcoat: 0.85,
 			clearcoatRoughness: 0.035,
 			transparent: false,
@@ -107,9 +109,10 @@ export default function ExteriorStorefront({
 			map: plazaStone,
 			bumpMap: stoneBump,
 			bumpScale: 0.016,
-			color: "#85878b",
-			roughness: 0.91,
-			metalness: 0.025,
+			// The generated stone map is already dark; a neutral tint preserves its slab grain and joints.
+			color: "#c8c8c8",
+			roughness: 0.88,
+			metalness: 0.08,
 		});
 
 		return {
@@ -246,6 +249,15 @@ export default function ExteriorStorefront({
 			</mesh>
 			<mesh position={[0, 7.58, 0.565]} material={materials.glassDoor} renderOrder={2}>
 				<boxGeometry args={[12.48, 2.02, 0.025]} />
+			</mesh>
+			{/* Slim curtain-wall mullions give the upper glazing a buildable architectural scale. */}
+			{[-5, -2.5, 2.5, 5].map((x) => (
+				<mesh key={`upper-glass-mullion-${x}`} position={[x, 7.58, 0.615]} material={materials.blackSteel}>
+					<boxGeometry args={[0.045, 2.02, 0.075]} />
+				</mesh>
+			))}
+			<mesh position={[0, 7.58, 0.615]} material={materials.blackSteel}>
+				<boxGeometry args={[12.48, 0.045, 0.075]} />
 			</mesh>
 			{/* Vertical stone fins give the upper facade scale and a strong architectural rhythm */}
 			{[-7.65, -5.15, -2.65, 0, 2.65, 5.15, 7.65].map((x) => (

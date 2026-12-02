@@ -1,7 +1,9 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useThree } from "@react-three/fiber";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Sky } from "@react-three/drei";
+import { Sky as SkyObject } from "three/examples/jsm/objects/Sky.js";
 import { CAMERA_EXTERIOR_POS, VAEL_COLORS } from "../lib/consts";
 import { isSoftwareWebGL } from "../lib/functions";
 import { VAEL_PRODUCTS_BY_ID } from "../lib/products";
@@ -10,8 +12,11 @@ import { TextureProvider } from "../lib/context/TextureContext";
 import { Loader } from "./Loader";
 import CameraRig from "./CameraRig";
 import ExteriorStorefront from "./ExteriorStorefront";
-import InteriorBlockout from "./InteriorBlockout";
-import ProductDetailPanel from "./ProductDetailPanel";
+
+// Keep the initial exterior route lean: interior geometry and product UI are
+// downloaded only when the visitor enters the store or opens a product.
+const InteriorBlockout = lazy(() => import("./InteriorBlockout"));
+const ProductDetailPanel = lazy(() => import("./ProductDetailPanel"));
 
 export type VirtualShopProps = {
 	products?: Product[];
@@ -27,27 +32,83 @@ function SceneReady({ onReady }: { onReady: () => void }) {
 	return null;
 }
 
-function StudioEnvironment() {
+function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 	const { gl, scene } = useThree();
+	const environmentsRef = useRef<{
+		pmrem: THREE.PMREMGenerator;
+		sky: THREE.Texture;
+		skyRT: THREE.WebGLRenderTarget;
+		skyObject: SkyObject;
+		skyScene: THREE.Scene;
+		room: THREE.Texture | null;
+		roomRT: THREE.WebGLRenderTarget | null;
+		roomEnv: RoomEnvironment | null;
+	} | null>(null);
 
 	useEffect(() => {
 		const pmrem = new THREE.PMREMGenerator(gl);
-		const roomEnv = new RoomEnvironment();
-		const envRT = pmrem.fromScene(roomEnv, 0.04);
-		scene.environment = envRT.texture;
-		scene.environmentIntensity = 0.88;
+
+		// Only bake the exterior sky during the initial visit; defer the room
+		// environment until the visitor actually enters the boutique.
+		const skyScene = new THREE.Scene();
+		const skyObject = new SkyObject();
+		skyObject.scale.setScalar(10000);
+		skyObject.material.uniforms["turbidity"].value = 8;
+		skyObject.material.uniforms["rayleigh"].value = 2.1;
+		skyObject.material.uniforms["mieCoefficient"].value = 0.005;
+		skyObject.material.uniforms["mieDirectionalG"].value = 0.82;
+		skyObject.material.uniforms["sunPosition"].value.set(-18, 5, 12);
+		skyScene.add(skyObject);
+		const skyRT = pmrem.fromScene(skyScene, 0.04);
+
+		environmentsRef.current = {
+			pmrem,
+			sky: skyRT.texture,
+			skyRT,
+			skyObject,
+			skyScene,
+			room: null,
+			roomRT: null,
+			roomEnv: null,
+		};
+		scene.environment = skyRT.texture;
+		scene.environmentIntensity = 0.72;
 
 		return () => {
 			scene.environment = null;
-			envRT.dispose();
-			roomEnv.dispose();
-			pmrem.dispose();
+			const environments = environmentsRef.current;
+			environmentsRef.current = null;
+			environments?.roomRT?.dispose();
+			environments?.roomEnv?.dispose();
+			environments?.skyRT.dispose();
+			environments?.skyScene.remove(environments.skyObject);
+			environments?.skyObject.geometry.dispose();
+			environments?.skyObject.material.dispose();
+			environments?.pmrem.dispose();
 		};
 	}, [gl, scene]);
 
+	useEffect(() => {
+		const environments = environmentsRef.current;
+		if (!environments) return;
+		const useExterior = phase === "exterior" || phase === "entering";
+
+		if (!useExterior && !environments.room) {
+			const roomEnv = new RoomEnvironment();
+			const roomRT = environments.pmrem.fromScene(roomEnv, 0.04);
+			environments.roomEnv = roomEnv;
+			environments.roomRT = roomRT;
+			environments.room = roomRT.texture;
+		}
+
+		scene.environment = useExterior
+			? environments.sky
+			: environments.room ?? environments.sky;
+		scene.environmentIntensity = useExterior ? 0.72 : 0.88;
+	}, [phase, scene]);
+
 	return null;
 }
-
 function SoftwareFramePacer({ active }: { active: boolean }) {
 	const { gl, invalidate } = useThree();
 
@@ -312,7 +373,7 @@ export default function VirtualShop(_props: VirtualShopProps) {
 					camera={{
 						fov: 48,
 						near: 0.1,
-						far: 80,
+						far: 500,
 						position: CAMERA_EXTERIOR_POS,
 					}}
 					onCreated={({ gl }) => {
@@ -333,10 +394,19 @@ export default function VirtualShop(_props: VirtualShopProps) {
 					}}
 				>
 					<color attach="background" args={[VAEL_COLORS.black]} />
-					<fog attach="fog" args={[VAEL_COLORS.black, 22, 46]} />
+					{/* Atmospheric dusk sky replaces the empty black void above the flagship. */}
+					<Sky
+						distance={450}
+						sunPosition={[-18, 5, 12]}
+						turbidity={8}
+						rayleigh={2.1}
+						mieCoefficient={0.005}
+						mieDirectionalG={0.82}
+					/>
+					<fog attach="fog" args={["#17191b", 28, 115]} />
 
 					<Suspense fallback={<Loader onLoaded={handleLoaded} />}>
-						<StudioEnvironment />
+						<StudioEnvironment phase={phase} />
 						<SoftwareFramePacer active={softwareGl} />
 						<TextureProvider>
 							<SceneReady onReady={handleLoaded} />
@@ -377,10 +447,12 @@ export default function VirtualShop(_props: VirtualShopProps) {
 							)}
 
 							{phase !== "exterior" && (
-								<InteriorBlockout
-									interactive={phase === "interior" && !selectedProduct}
-									onSelectGarment={handleSelectGarment}
-								/>
+								<Suspense fallback={null}>
+									<InteriorBlockout
+										interactive={phase === "interior" && !selectedProduct}
+										onSelectGarment={handleSelectGarment}
+									/>
+								</Suspense>
 							)}
 						</TextureProvider>
 					</Suspense>
@@ -388,10 +460,12 @@ export default function VirtualShop(_props: VirtualShopProps) {
 			)}
 
 			{selectedProduct && (
-				<ProductDetailPanel
-					product={selectedProduct}
-					onClose={handleCloseProduct}
-				/>
+				<Suspense fallback={null}>
+					<ProductDetailPanel
+						product={selectedProduct}
+						onClose={handleCloseProduct}
+					/>
+				</Suspense>
 			)}
 
 			{/* VAEL Branded Preloader Overlay */}
