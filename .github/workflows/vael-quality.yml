@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   build-and-browser-audit:
-    name: Build + Playwright browser audit
+    name: Build + browser + performance/accessibility audit
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -36,16 +36,44 @@ jobs:
       - name: Verify production build
         run: npm run build
 
-      - name: Install Playwright test runner
-        run: npm install --no-save --no-audit --no-fund @playwright/test
+      - name: Install browser and audit tools
+        run: npm install --no-save --no-audit --no-fund @playwright/test @axe-core/playwright lighthouse
 
-      - name: Install Chromium
+      - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
+
+      - name: Set up Chrome for Lighthouse
+        uses: browser-actions/setup-chrome@v1
 
       - name: Run desktop and mobile browser tests
         run: npx playwright test
 
-      - name: Upload screenshots and test report
+      - name: Start production preview for Lighthouse
+        run: |
+          mkdir -p test-results
+          npm run preview -- --host 127.0.0.1 > /tmp/vael-preview.log 2>&1 &
+          echo $! > /tmp/vael-preview.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then
+              echo "Production preview is responding."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/vael-preview.log
+          exit 1
+
+      - name: Run Lighthouse mobile audit
+        run: |
+          CHROME_PATH="$(which google-chrome)"
+          npx lighthouse http://127.0.0.1:4173/ \
+            --chrome-path="$CHROME_PATH" \
+            --chrome-flags="--headless --no-sandbox" \
+            --output=json \
+            --output-path=./test-results/lighthouse-mobile.json \
+            --quiet
+
+      - name: Upload screenshots and audit reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
