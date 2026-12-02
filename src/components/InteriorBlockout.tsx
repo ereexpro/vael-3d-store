@@ -12,7 +12,6 @@ import {
 import { useTextures } from "../lib/context/TextureContext";
 import GarmentItem from "./GarmentItem";
 import GarmentRack from "./GarmentRack";
-import VaelBrandSignature from "./VaelBrandSignature";
 
 export type InteriorBlockoutProps = {
 	interactive?: boolean;
@@ -491,13 +490,22 @@ export default function InteriorBlockout({
 					<boxGeometry args={[5.8, 0.016, 0.02]} />
 				</mesh>
 
-				{/* Centered Brand Signature: Reserved Emblem Area + 3D Gold VAEL Wordmark */}
-				<VaelBrandSignature
-					position={[0, 2.92, 0.06]}
-					scale={0.84}
-					showBacking
-					showBacklight
-				/>
+				{/* Reserved interior brand panel — intentionally blank until the official logo is supplied */}
+				<group position={[0, 2.92, 0.06]}>
+					<mesh material={materials.matteBlack}>
+						<boxGeometry args={[4.25, 1.55, 0.08]} />
+					</mesh>
+					{[
+						{ position: [0, 0.74, 0.046], size: [4.12, 0.012, 0.012] },
+						{ position: [0, -0.74, 0.046], size: [4.12, 0.012, 0.012] },
+						{ position: [-2.07, 0, 0.046], size: [0.012, 1.48, 0.012] },
+						{ position: [2.07, 0, 0.046], size: [0.012, 1.48, 0.012] },
+					].map((edge, index) => (
+						<mesh key={index} position={edge.position as [number, number, number]} material={materials.goldInlay}>
+							<boxGeometry args={edge.size as [number, number, number]} />
+						</mesh>
+					))}
+				</group>
 			</group>
 
 			{/* Premium Retail Detail 1: One Full-Height Architectural Fitting Mirror (Rear-Right) */}
