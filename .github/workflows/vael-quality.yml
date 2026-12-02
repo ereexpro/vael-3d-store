@@ -37,7 +37,7 @@ jobs:
         run: npm run build
 
       - name: Install browser and audit tools
-        run: npm install --no-save --no-audit --no-fund @playwright/test @axe-core/playwright lighthouse
+        run: npm install --no-save --no-audit --no-fund @playwright/test @axe-core/playwright lighthouse@12.8.2
 
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
