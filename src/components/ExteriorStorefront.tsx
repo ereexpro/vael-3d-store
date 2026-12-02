@@ -77,6 +77,25 @@ export default function ExteriorStorefront({
 			side: THREE.DoubleSide,
 		});
 
+		// Clear entrance glazing: keep the interior visible while retaining subtle reflections.
+		const clearDoorGlass = new THREE.MeshPhysicalMaterial({
+			color: "#edf3f3",
+			roughness: 0.055,
+			metalness: 0,
+			ior: 1.52,
+			thickness: 0.012,
+			transmission: 0.92,
+			attenuationColor: new THREE.Color("#e4eeee"),
+			attenuationDistance: 18,
+			envMapIntensity: 1.05,
+			clearcoat: 0.85,
+			clearcoatRoughness: 0.035,
+			transparent: false,
+			opacity: 1,
+			depthWrite: true,
+			side: THREE.DoubleSide,
+		});
+
 		const warmCove = new THREE.MeshStandardMaterial({
 			color: VAEL_COLORS.warmWhite,
 			emissive: new THREE.Color(VAEL_COLORS.warmLight),
@@ -99,6 +118,7 @@ export default function ExteriorStorefront({
 			darkTrim,
 			goldSign,
 			glassDoor,
+			clearDoorGlass,
 			warmCove,
 			plazaMat,
 		};
@@ -432,7 +452,7 @@ export default function ExteriorStorefront({
 							</mesh>
 						))}
 						{/* Full-height clear glass leaf */}
-						<mesh position={[localCenterX, DOOR_HEIGHT / 2, 0]} material={materials.glassDoor} renderOrder={2}>
+						<mesh position={[localCenterX, DOOR_HEIGHT / 2, 0]} material={materials.clearDoorGlass} renderOrder={2}>
 							<boxGeometry args={[leafWidth - 0.055, DOOR_HEIGHT - 0.18, 0.028]} />
 						</mesh>
 						{/* One elegant brushed-gold pull on each leaf, mirrored around the centre */}
