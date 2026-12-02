@@ -35,46 +35,56 @@ function SceneReady({ onReady }: { onReady: () => void }) {
 function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 	const { gl, scene } = useThree();
 	const environmentsRef = useRef<{
-		room: THREE.Texture;
+		pmrem: THREE.PMREMGenerator;
 		sky: THREE.Texture;
-		intensityRoom: number;
-		intensitySky: number;
+		skyRT: THREE.WebGLRenderTarget;
+		skyObject: SkyObject;
+		skyScene: THREE.Scene;
+		room: THREE.Texture | null;
+		roomRT: THREE.WebGLRenderTarget | null;
+		roomEnv: RoomEnvironment | null;
 	} | null>(null);
 
 	useEffect(() => {
 		const pmrem = new THREE.PMREMGenerator(gl);
-		const roomEnv = new RoomEnvironment();
-		const roomRT = pmrem.fromScene(roomEnv, 0.04);
 
-		// Bake a lightweight procedural dusk sky once, not on every scene transition.
+		// Only bake the exterior sky during the initial visit; defer the room
+		// environment until the visitor actually enters the boutique.
 		const skyScene = new THREE.Scene();
-		const sky = new SkyObject();
-		sky.scale.setScalar(10000);
-		sky.material.uniforms["turbidity"].value = 8;
-		sky.material.uniforms["rayleigh"].value = 2.1;
-		sky.material.uniforms["mieCoefficient"].value = 0.005;
-		sky.material.uniforms["mieDirectionalG"].value = 0.82;
-		sky.material.uniforms["sunPosition"].value.set(-18, 5, 12);
-		skyScene.add(sky);
+		const skyObject = new SkyObject();
+		skyObject.scale.setScalar(10000);
+		skyObject.material.uniforms["turbidity"].value = 8;
+		skyObject.material.uniforms["rayleigh"].value = 2.1;
+		skyObject.material.uniforms["mieCoefficient"].value = 0.005;
+		skyObject.material.uniforms["mieDirectionalG"].value = 0.82;
+		skyObject.material.uniforms["sunPosition"].value.set(-18, 5, 12);
+		skyScene.add(skyObject);
 		const skyRT = pmrem.fromScene(skyScene, 0.04);
 
 		environmentsRef.current = {
-			room: roomRT.texture,
+			pmrem,
 			sky: skyRT.texture,
-			intensityRoom: 0.88,
-			intensitySky: 0.72,
+			skyRT,
+			skyObject,
+			skyScene,
+			room: null,
+			roomRT: null,
+			roomEnv: null,
 		};
+		scene.environment = skyRT.texture;
+		scene.environmentIntensity = 0.72;
 
 		return () => {
 			scene.environment = null;
+			const environments = environmentsRef.current;
 			environmentsRef.current = null;
-			skyRT.dispose();
-			roomRT.dispose();
-			skyScene.remove(sky);
-			sky.geometry.dispose();
-			sky.material.dispose();
-			roomEnv.dispose();
-			pmrem.dispose();
+			environments?.roomRT?.dispose();
+			environments?.roomEnv?.dispose();
+			environments?.skyRT.dispose();
+			environments?.skyScene.remove(environments.skyObject);
+			environments?.skyObject.geometry.dispose();
+			environments?.skyObject.material.dispose();
+			environments?.pmrem.dispose();
 		};
 	}, [gl, scene]);
 
@@ -82,10 +92,19 @@ function StudioEnvironment({ phase }: { phase: ScenePhase }) {
 		const environments = environmentsRef.current;
 		if (!environments) return;
 		const useExterior = phase === "exterior" || phase === "entering";
-		scene.environment = useExterior ? environments.sky : environments.room;
-		scene.environmentIntensity = useExterior
-			? environments.intensitySky
-			: environments.intensityRoom;
+
+		if (!useExterior && !environments.room) {
+			const roomEnv = new RoomEnvironment();
+			const roomRT = environments.pmrem.fromScene(roomEnv, 0.04);
+			environments.roomEnv = roomEnv;
+			environments.roomRT = roomRT;
+			environments.room = roomRT.texture;
+		}
+
+		scene.environment = useExterior
+			? environments.sky
+			: environments.room ?? environments.sky;
+		scene.environmentIntensity = useExterior ? 0.72 : 0.88;
 	}, [phase, scene]);
 
 	return null;
