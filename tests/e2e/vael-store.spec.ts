@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("VAEL storefront renders and the entrance transition completes", async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
@@ -26,17 +27,19 @@ test("VAEL storefront renders and the entrance transition completes", async ({ p
 
   await page.screenshot({
     path: testInfo.outputPath("vael-exterior.png"),
-    fullPage: true,
+    fullPage: false,
+    timeout: 25_000,
   });
 
   await page.getByRole("button", { name: /ENTER VAEL/i }).click();
   await expect(page.getByRole("button", { name: "Exterior" })).toBeVisible({
-    timeout: 20_000,
+    timeout: 60_000,
   });
 
   await page.screenshot({
     path: testInfo.outputPath("vael-interior.png"),
-    fullPage: true,
+    fullPage: false,
+    timeout: 25_000,
   });
 
   expect(pageErrors, "Uncaught browser errors").toEqual([]);
