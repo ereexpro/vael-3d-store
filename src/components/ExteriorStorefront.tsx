@@ -33,16 +33,16 @@ export default function ExteriorStorefront({
 		const facadeConcrete = new THREE.MeshStandardMaterial({
 			map: concreteWall,
 			bumpMap: concreteBump,
-			bumpScale: 0.01,
-			color: "#a8aaaf",
-			roughness: 0.86,
-			metalness: 0.04,
+			bumpScale: 0.026,
+			color: "#d0d0ce",
+			roughness: 0.93,
+			metalness: 0.015,
 		});
 
 		const blackSteel = new THREE.MeshStandardMaterial({
 			color: VAEL_COLORS.black,
-			roughness: 0.36,
-			metalness: 0.84,
+			roughness: 0.43,
+			metalness: 0.78,
 		});
 
 		const darkTrim = new THREE.MeshStandardMaterial({
@@ -60,14 +60,20 @@ export default function ExteriorStorefront({
 		});
 
 		const glassDoor = new THREE.MeshPhysicalMaterial({
-			color: "#dce3e6",
-			roughness: 0.08,
-			metalness: 0.1,
+			color: "#eef2f3",
+			roughness: 0.035,
+			metalness: 0,
+			ior: 1.48,
+			thickness: 0.12,
+			transmission: 0.94,
+			attenuationColor: new THREE.Color("#d8e0e4"),
+			attenuationDistance: 8,
+			envMapIntensity: 1.25,
 			clearcoat: 1.0,
-			clearcoatRoughness: 0.08,
-			transparent: true,
-			opacity: 0.22,
-			depthWrite: false,
+			clearcoatRoughness: 0.035,
+			transparent: false,
+			opacity: 1,
+			depthWrite: true,
 			side: THREE.DoubleSide,
 		});
 
@@ -81,10 +87,10 @@ export default function ExteriorStorefront({
 		const plazaMat = new THREE.MeshStandardMaterial({
 			map: plazaStone,
 			bumpMap: stoneBump,
-			bumpScale: 0.008,
-			color: "#6c6e74",
-			roughness: 0.84,
-			metalness: 0.06,
+			bumpScale: 0.016,
+			color: "#85878b",
+			roughness: 0.91,
+			metalness: 0.025,
 		});
 
 		return {
