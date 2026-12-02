@@ -555,7 +555,6 @@ export default function ExteriorStorefront({
 					anchorX="center"
 					anchorY="middle"
 					color="#c2a77c"
-					toneMapped={false}
 				>
 					VAEL
 				</Text>
